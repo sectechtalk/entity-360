@@ -4,6 +4,8 @@
 // Microsoft's reason, and the rest of the page still loads.
 import { describeError } from './model.mjs';
 import { breakGlass } from './bucket4.mjs';
+import { readTierAssessment, TIER_LINKS } from './tier-breach.mjs';
+import { legacyAuthFindings, phishingFindings, standingFindings, caGapFindings, tier0Users } from './zero-trust.mjs';
 import { readSync, syncHealth, errorText, LINKS as ONPREM, GUIDANCE as ONPREM_GUIDE } from './pages/onprem.mjs';
 
 const E = 'https://entra.microsoft.com/#view/';
@@ -106,6 +108,56 @@ export function syncFindings(data, now) {
 
 // The catalogue: what each finding means, its severity, and the playbook (steps, the fix link, Microsoft's guidance).
 export const CATALOGUE = [
+  { id: 'tier-breach', title: 'Tier 0 breach', severity: 'critical', source: 'tierBreach', pick: d => d.t0,
+    why: 'Tier 0 (control plane) roles can take over the whole tenant. If an account synced from on-premises AD holds one, or someone outside Tier 0 owns a group or app that holds one, that account or owner is a path to Global Administrator.',
+    view: ['t-roles', 'TENANT > Roles'], fix: ['Open Entra roles', TIER_LINKS.roles], guidance: `${LEARN}identity/role-based-access-control/security-planning`,
+    steps: ['Synced admin: create a cloud-only admin account (on the .onmicrosoft.com domain or a cloud-only UPN), give it the role through PIM, and remove the role from the synced account.',
+      'Group owner: remove owners who are not Tier 0 admins from the role-assignable group (or move ownership to a Tier 0 admin). Prefer PIM for Groups so membership needs activation.',
+      'App owner: remove owners who are not Tier 0 admins from both the enterprise app and its app registration, then check the app\'s credentials for any you did not create.',
+      'Tier comes from the actions each role allows (EntraOps classification, MIT); the Admin roles tab shows the tier of every role.',
+      'Refresh this page: an item drops off once the role or owner is removed.'] },
+  { id: 'tier1-breach', title: 'Tier 1 breach', severity: 'high', source: 'tierBreach', pick: d => d.t1,
+    why: 'Tier 1 (management plane) roles manage devices, workloads and data across the tenant, such as Intune, Exchange or SharePoint administration. A synced account, or an owner from Tier 2, that can reach one of these roles turns an ordinary compromise into control of every device or mailbox.',
+    view: ['t-roles', 'TENANT > Roles'], fix: ['Open Entra roles', TIER_LINKS.roles], guidance: `${LEARN}identity/role-based-access-control/security-planning`,
+    steps: ['Synced admin: move the Tier 1 role to a cloud-only admin account, assigned through PIM, and remove it from the synced account.',
+      'Group owner: limit owners of groups that hold Tier 1 roles to Tier 0 or Tier 1 admins.',
+      'App owner: limit owners of apps that hold Tier 1 roles to Tier 0 or Tier 1 admins, on both the enterprise app and its app registration.',
+      'Refresh this page: an item drops off once the role or owner is removed.'] },
+  { id: 'tier0-phishing', title: 'Tier 0 admins without phishing-resistant MFA', severity: 'critical', source: 'phishing', pick: d => d,
+    why: 'Zero Trust asks for phishing-resistant MFA on privileged accounts. Push, SMS and one-time codes can be phished or relayed in real time; a passkey, Windows Hello for Business or a certificate cannot.',
+    view: ['a-strength', 'AUTHENTICATION > MFA strength'], fix: ['Open Conditional Access', LINKS.caPolicies], guidance: `${LEARN}identity/authentication/concept-authentication-strengths`,
+    steps: ['Have each admin listed register a passkey (FIDO2 key or Microsoft Authenticator passkey) or Windows Hello for Business at https://aka.ms/mysecurityinfo.',
+      'In Conditional Access, create a policy for the Tier 0 directory roles (Global Administrator, Privileged Role Administrator and the rest listed on Admin roles) that grants access only with the built-in "Phishing-resistant MFA" authentication strength.',
+      'Exclude only your emergency access accounts, start in Report-only, check the results, then turn it On.',
+      'Refresh this page: an admin drops off once a phishing-resistant policy applies to them.'] },
+  { id: 'standing-privilege', title: 'Standing admin access', severity: 'high', source: 'standing', pick: d => d,
+    why: 'Zero Trust uses just-in-time access: a privileged role should be active only while it is used. A permanent active Tier 0 or Tier 1 role is usable by anyone who takes over the account, at any hour.',
+    view: ['t-roles', 'TENANT > Roles'], fix: ['Open Entra roles', TIER_LINKS.roles], guidance: `${LEARN}id-governance/privileged-identity-management/pim-configure`,
+    steps: ['In Privileged Identity Management, open each role listed and change the active assignment to Eligible, with an end date.',
+      'Set the role\'s activation rules: maximum duration, MFA (or an authentication context) and a justification; approval for Tier 0 roles.',
+      'Leave your two emergency access accounts permanently active (they are not listed here).',
+      'Refresh this page: an assignment drops off once it is eligible instead of active.'] },
+  { id: 'legacy-auth', title: 'Legacy authentication not blocked', severity: 'high', source: 'legacyAuth', pick: d => d,
+    why: 'Legacy protocols (Exchange ActiveSync, IMAP, POP, SMTP AUTH and older Office clients) cannot do MFA. Password spray attacks use them to get past MFA entirely.',
+    view: ['a-ca', 'AUTHENTICATION > Conditional Access'], fix: ['Open Conditional Access', LINKS.caPolicies], guidance: `${LEARN}identity/conditional-access/policy-block-legacy-authentication`,
+    steps: ['Run the saved Logs query "Legacy authentication sign-ins" (MORE TOOLS > Logs) to see who still uses legacy clients, and move them to modern clients.',
+      'In Conditional Access, create a policy from the template "Block legacy authentication" for all users and all apps.',
+      'Exclude only your emergency access accounts, start in Report-only, check the results, then turn it On.',
+      'Refresh this page: the finding passes once an enabled policy blocks legacy clients.'] },
+  { id: 'ca-gaps', title: 'Conditional Access ignores risk or device health', severity: 'medium', source: 'caGaps', pick: d => d,
+    why: 'Verify explicitly means each sign-in is judged on all available signals. Without risk-based and device-based policies, a risky sign-in or an unmanaged device gets the same access as a healthy one.',
+    view: ['a-ca', 'AUTHENTICATION > Conditional Access'], fix: ['Open Conditional Access', LINKS.caPolicies], guidance: `${LEARN}identity/conditional-access/plan-conditional-access`,
+    steps: ['Sign-in risk: create a policy for all users with the Sign-in risk condition set to High and Medium that requires multifactor authentication (Entra ID P2).',
+      'User risk: create a policy for all users with the User risk condition set to High that requires multifactor authentication and a password change (Entra ID P2).',
+      'Device: create a policy that requires a compliant device (template "Require compliant or Microsoft Entra hybrid joined device or multifactor authentication for all users"), starting with admins.',
+      'Start each in Report-only, check the results, then turn it On.'] },
+  { id: 'tier-separation', title: 'Admin accounts used every day', severity: 'high', source: 'tierBreach', pick: d => d.separation,
+    why: 'An admin role on the account that also reads mail and Teams means one phishing message or malicious attachment runs with admin rights. The Enterprise Access Model keeps Tier 0 and Tier 1 work on separate admin accounts that have no mailbox and do no Tier 2 (user) work.',
+    view: ['t-roles', 'TENANT > Roles'], fix: ['Open Entra roles', TIER_LINKS.roles], guidance: `${LEARN}identity/role-based-access-control/security-planning`,
+    steps: ['Create a separate cloud-only admin account for each person listed (for example adm-name@yourtenant.onmicrosoft.com), with no Exchange or Teams licence.',
+      'Make that account PIM eligible for the roles, and remove the roles from the everyday account.',
+      'Require phishing-resistant MFA for the admin accounts with a Conditional Access authentication strength policy.',
+      'Refresh this page: an account drops off once it no longer holds a Tier 0 or Tier 1 role.'] },
   { id: 'admins-no-mfa', title: 'Admins without MFA', severity: 'critical', source: 'registration', pick: d => d.admins,
     why: 'An admin who has not registered MFA can be taken over with a single stolen password.',
     view: ['a-registration', 'AUTHENTICATION > Registration'], fix: ['Open Conditional Access', LINKS.caPolicies], guidance: GUIDANCE.adminMfa,
@@ -162,9 +214,10 @@ export const CATALOGUE = [
 
 // Read every source in parallel; a failure becomes the reason on that source's findings.
 async function read(fn) { try { return { data: await fn() }; } catch (e) { return { error: describeError(e) }; } }
+function derive(fn) { try { return { data: fn() }; } catch (e) { return { error: describeError(e) }; } }
 
 export async function findingsOverview(api, { azure = false, now = Date.now() } = {}) {
-  const [apps, sps, org, guests, registration, bg, sync] = await Promise.all([
+  const [apps, sps, org, guests, registration, bg, sync, tier, ca] = await Promise.all([
     read(() => api.pages('/v1.0/applications?$top=999&$select=id,appId,displayName,passwordCredentials,keyCredentials').then(r => r.rows)),
     read(() => api.pages("/v1.0/servicePrincipals?$filter=tags/any(t:t eq 'WindowsAzureActiveDirectoryIntegratedApp')&$count=true&$top=999&$select=id,appId,displayName,accountEnabled,appRoleAssignmentRequired,appOwnerOrganizationId").then(r => r.rows)),
     read(() => api.request('/v1.0/organization?$select=id').then(r => r.value?.[0]?.id || null)),
@@ -172,6 +225,8 @@ export async function findingsOverview(api, { azure = false, now = Date.now() } 
     read(() => api.pages('/v1.0/reports/authenticationMethods/userRegistrationDetails?$top=999').then(r => r.rows)),
     read(() => breakGlass(api, { azure, now })),
     read(() => readSync(api, [])),
+    read(() => readTierAssessment(api)),
+    read(() => api.pages('/v1.0/identity/conditionalAccess/policies').then(r => r.rows)),
   ]);
   const computed = {
     apps: apps.error ? apps : { data: credentialFindings(apps.data, now) },
@@ -180,6 +235,11 @@ export async function findingsOverview(api, { azure = false, now = Date.now() } 
     registration: registration.error ? registration : { data: mfaFindings(registration.data) },
     breakGlass: bg.error ? bg : { data: breakGlassFindings(bg.data) },
     sync: sync.error ? sync : { data: syncFindings(sync.data, now) },
+    tierBreach: tier,
+    legacyAuth: ca.error ? ca : derive(() => legacyAuthFindings(ca.data)),
+    phishing: ca.error ? ca : tier.error ? tier : derive(() => phishingFindings(ca.data, tier0Users(tier.data.raw))),
+    standing: tier.error ? tier : derive(() => standingFindings(tier.data.raw, new Set((bg.data?.rows || []).map(r => r.id)))),
+    caGaps: ca.error ? ca : derive(() => caGapFindings(ca.data)),
   };
   const findings = CATALOGUE.map(c => {
     const src = computed[c.source];

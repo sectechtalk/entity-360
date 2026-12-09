@@ -1,4 +1,4 @@
-"""Wrap docs/entity-360_design.src.html into the single-file MHTML C:/src/mannequin/entity-360/entity-360_design.mhtml.
+"""Wrap docs/entity-360_design.src.html into the single-file MHTML C:/path/to/entity-360/entity-360_design.mhtml.
 Run: python -I C:\\path\\to\\entity-360\\docs\\Build-DesignMhtml.py
 The HTML is self-contained (inline CSS and SVG), so the archive holds one part."""
 import base64, datetime, email, email.policy, hashlib, os, secrets

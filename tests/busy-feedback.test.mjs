@@ -46,7 +46,7 @@ test('browser: a clicked button is busy with fitting words until its request end
   const h = await startHarness(t, { roles: Object.keys(ROLE_GROUPS) }); if (!h) return;
   try {
     const { ctx, page, errors } = await h.open();
-    await page.click('#navigation [data-view="authz"]'); await page.waitForTimeout(800);
+    await page.click('#navigation [data-view="events"]'); await page.click('#events-tab-authz'); await page.waitForTimeout(800);
     const hits = await slowApi(page);
     await page.click('#authz-refresh'); await page.waitForTimeout(250);
     let s = await state(page, '#authz-refresh');
@@ -77,10 +77,10 @@ test('browser: nav links and form submits show busy; buttons with their own busy
   try {
     const { ctx, page, errors } = await h.open();
     await slowApi(page);
-    await page.click('#navigation [data-view="authz"]'); await page.waitForTimeout(250);
-    const nav = await page.$eval('#navigation [data-view="authz"]', el => ({ busy: el.hasAttribute('data-e360-busy'), spin: Boolean(el.querySelector('.e360-spin')) }));
+    await page.click('#navigation [data-view="events"]'); await page.waitForTimeout(250);
+    const nav = await page.$eval('#navigation [data-view="events"]', el => ({ busy: el.hasAttribute('data-e360-busy'), spin: Boolean(el.querySelector('.e360-spin')) }));
     assert.deepEqual(nav, { busy: true, spin: true });
-    await page.waitForFunction(() => !document.querySelector('#navigation [data-view="authz"] .e360-spin'), null, { timeout: 8000 });
+    await page.waitForFunction(() => !document.querySelector('#navigation [data-view="events"] .e360-spin'), null, { timeout: 8000 });
     // Access report: Search is a form submit; Run report manages its own aria-busy and "Running…" text.
     await page.click('#navigation [data-view="g-access-report"]'); await page.waitForTimeout(1600);
     await page.fill('#ar-q', 'admin'); await page.press('#ar-q', 'Enter'); await page.waitForTimeout(250);

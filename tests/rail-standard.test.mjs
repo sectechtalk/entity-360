@@ -19,11 +19,12 @@ test('every page in the rail has its own icon, and every icon exists in the shar
   assert.doesNotMatch(nav, /data-icon=/, 'rail icons come from the shared set');
 });
 
-test('section headers are buttons with a chevron; 360-base.css makes them one step larger than the links', () => {
+test('section headers are buttons with a chevron; 360-base.css makes them 15px over 13px links', () => {
   const labels = [...nav.matchAll(/<button type="button" class="nav-label" aria-expanded="false" data-section="[a-z-]+"><span>[A-Z -]+<\/span><span class="nav-chevron" aria-hidden="true"><\/span><\/button>/g)];
   assert.ok(labels.length >= 10);
   const base = read('360-base.css');
-  assert.match(base, /\.nav-label\{[^}]*font-size:var\(--text-base\)[^}]*text-transform:uppercase/);
+  assert.match(base, /\.nav-label\{[^}]*font-size:var\(--text-rail-label\)[^}]*text-transform:uppercase/);
+  assert.match(base, /--text-rail-label:\.9375rem;/, "15px headers over 13px links (owner, 2026-12-05)");
   assert.match(base, /\.nav-item\{[^}]*font-size:var\(--text-sm\)/);
   assert.match(base, /\.nav-label\[aria-expanded="false"\] \.nav-chevron\{transform:rotate\(-45deg\)\}/);
   assert.doesNotMatch(read('styles.css'), /\.nav-label[^{]*\{[^}]*font-size:var\(--text-(xs|sm)\)/, 'e-360 does not shrink the headers back');

@@ -1,5 +1,5 @@
 // Test servers never use a fixed port (see free-port.mjs): fixed ports clashed across parallel test files and with
-// Entity 360 and other apps running on the same PC, which hung the Windows test run.
+// Entity 360 / r360 running on the same PC, which hung the Windows test run.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';

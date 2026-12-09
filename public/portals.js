@@ -10,12 +10,12 @@ const GROUPS = [
     ['Microsoft Purview portal', 'https://purview.microsoft.com/', 'DLP, sensitivity labels, retention, audit'],
     ['Exchange admin center', 'https://admin.exchange.microsoft.com/', 'Mailboxes, mail flow, connectors'],
     ['Teams admin center', 'https://admin.teams.microsoft.com/', 'Teams policies and devices'],
-    ['SharePoint admin center', 'https://contoso-admin.sharepoint.com/', 'Sites and sharing (SecTechTalk tenant)'],
+    ['SharePoint admin center', 'https://contoso-admin.sharepoint.com/', 'Sites and sharing (Contoso tenant)'],
     ['Power Platform admin center', 'https://admin.powerplatform.microsoft.com/', 'Environments and data policies'],
   ] },
   { title: 'Azure resources', links: [
     ['Subscriptions', 'https://portal.azure.com/#browse/Microsoft.Resources%2Fsubscriptions', 'Free Azure Trial and Azure subscription 1'],
-    ['Resource groups', 'https://portal.azure.com/#browse/resourcegroups', 'rg-fleet, rg-entity360, rg-example, labs'],
+    ['Resource groups', 'https://portal.azure.com/#browse/resourcegroups', 'rg-fleet, rg-entity360, rg-breakglass, labs'],
     ['Azure Arc machines', 'https://portal.azure.com/#browse/Microsoft.HybridCompute%2Fmachines', 'DEVICE01, DEVICE03, DEVICE02, DEVICE04'],
     ['Azure Arc center', 'https://portal.azure.com/#view/Microsoft_Azure_HybridCompute/AzureArcCenterBlade/~/overview', 'Arc overview: servers, Kubernetes, data services'],
     ['Key vaults', 'https://portal.azure.com/#browse/Microsoft.KeyVault%2Fvaults', 'kv-e360-auth-xxxxx (Entity 360 sign-in certificate)'],
@@ -50,7 +50,7 @@ const GROUPS = [
   { title: 'Developer and status', links: [
     ['Azure DevOps', 'https://dev.azure.com/', 'All your Azure DevOps organizations'],
     ['Azure DevOps: contoso-e360', 'https://dev.azure.com/contoso-e360', 'Entity 360 organization'],
-    ['Azure DevOps: SecTechTalk', 'https://dev.azure.com/contoso', 'SecTechTalk organization'],
+    ['Azure DevOps: Contoso', 'https://dev.azure.com/contoso', 'Contoso organization'],
     ['Graph Explorer', 'https://developer.microsoft.com/graph/graph-explorer', 'Try Microsoft Graph queries'],
     ['Microsoft 365 service health', 'https://admin.microsoft.com/#/servicehealth', 'Incidents and advisories for this tenant'],
     ['Azure status', 'https://azure.status.microsoft/', 'Public Azure status'],

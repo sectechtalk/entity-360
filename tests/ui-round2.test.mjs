@@ -36,12 +36,12 @@ test('column menus: unchecked values hide rows, text matches a substring, values
   assert.ok(menuOptions([{ ...row(4), end: null }], scope).includes(BLANK));
 });
 
-test('static: TOOLS section holds Error code lookup, nav labels are one step above the links (14px), form fields are spaced, Export never disabled', () => {
+test('static: TOOLS section holds Error code lookup, nav labels are larger than the links (15px), form fields are spaced, Export never disabled', () => {
   const tools = html.indexOf('data-section="tools"'), lookup = html.indexOf('id="error-lookup-open"'), navEnd = html.indexOf('</nav>');
   assert.ok(tools > 0 && lookup > tools && lookup < navEnd, 'Error code lookup sits under TOOLS inside the nav');
   assert.equal(html.match(/id="error-lookup-open"/g).length, 1);
   assert.match(html, /data-section="tools"><span>TOOLS<\/span>/);
-  assert.match(css, /\.nav-label,\.nav-label\[data-section\]\{padding:14px 12px 4px;font-size:var\(--text-base\);/);
+  assert.match(css, /\.nav-label,\.nav-label\[data-section\]\{padding:14px 12px 4px;font-size:var\(--text-rail-label\);/);
   assert.match(css, /\.pim-form label\{display:inline-flex;align-items:center;gap:14px;margin:0 28px 10px 0\}/);
   assert.doesNotMatch(app, /function exportReason\(/);
   assert.match(app, /toast\('Nothing on this page to export yet\. Load or run the page first\.'\)/);

@@ -30,14 +30,14 @@ test('PIM requests: role, action, status, approver, justification, newest first'
 });
 
 test('Entra audit merges actor and target, flags PIM, and fails only when both reads fail', async () => {
-  const ev = { id: 'e1', activityDateTime: '2026-10-27T00:00:00Z', activityDisplayName: 'Add member to role completed (PIM activation)', category: 'RoleManagement', result: 'success', initiatedBy: { user: { userPrincipalName: 'aaron@x' } }, targetResources: [{ displayName: 'Global Reader' }] };
+  const ev = { id: 'e1', activityDateTime: '2026-10-27T00:00:00Z', activityDisplayName: 'Add member to role completed (PIM activation)', category: 'RoleManagement', result: 'success', initiatedBy: { user: { userPrincipalName: 'megan@x' } }, targetResources: [{ displayName: 'Global Reader' }] };
   const { rows } = await tabTable(fake([['directoryAudits', [ev]]]), 'entraAudit', { id: ID, type: 'user', now: Date.parse('2026-10-28T00:00:00Z') });
   assert.equal(rows.length, 1); assert.equal(rows[0].role, 'Actor & Target'); assert.equal(rows[0].pim, true);
   await assert.rejects(tabTable(fake([['directoryAudits', denied()]]), 'entraAudit', { id: ID }), /Access not granted/);
 });
 
 test('provisioning: app, action, status and error; user filter uses source or target identity', async () => {
-  const api = fake([['provisioning', [{ id: 'p', activityDateTime: '2026-10-27T00:00:00Z', servicePrincipal: { displayName: 'ServiceNow' }, provisioningAction: 'update', provisioningStatusInfo: { status: 'failure', errorInformation: { reason: 'Attribute mismatch' } }, targetIdentity: { displayName: 'aaron' } }]]]);
+  const api = fake([['provisioning', [{ id: 'p', activityDateTime: '2026-10-27T00:00:00Z', servicePrincipal: { displayName: 'ServiceNow' }, provisioningAction: 'update', provisioningStatusInfo: { status: 'failure', errorInformation: { reason: 'Attribute mismatch' } }, targetIdentity: { displayName: 'megan' } }]]]);
   const { rows } = await tabTable(api, 'provisioning', { id: ID, type: 'user' });
   assert.deepEqual([rows[0].app, rows[0].action, rows[0].status, rows[0].error], ['ServiceNow', 'update', 'Failed', 'Attribute mismatch']);
   assert.match(decodeURIComponent(api.calls[0]), /sourceIdentity\/id eq .+ or targetIdentity\/id eq/);

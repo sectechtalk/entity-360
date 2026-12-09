@@ -10,7 +10,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 test('Defender renders Evidence as the first column and Command line last (rendered output)', async () => {
   const root = { innerHTML: '', querySelector: () => null, querySelectorAll: () => [] };
   globalThis.document = { querySelector: s => (s === '#defender-events' ? root : null) };
-  const ev = { id: '1', time: '2026-10-25T20:42:01Z', title: 'cmd.exe launched', account: 'a@b.c', device: 'DEVICE02', command: '"cmd.exe" /c echo hi', link: '#' };
+  const ev = { id: '1', time: '2026-10-25T20:42:01Z', title: 'cmd.exe launched', account: 'a@b.c', device: 'device02', command: '"cmd.exe" /c echo hi', link: '#' };
   const view = createDefenderEvents({ api: async () => ({ events: [ev], query: 'q' }), esc, external: (u, t) => `<a href="${u}">${t}</a>`, entity: () => ({ id: 'u1', type: 'user' }), session: () => ({ mode: 'live' }), showEvidence() {} });
   view.setActive(true);
   await new Promise(r => setTimeout(r, 10));

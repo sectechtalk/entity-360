@@ -9,7 +9,7 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};
 const h = { esc, fmtTime: t => `T(${t})`, resultBadge: v => `<b>${esc(v)}</b>`, external: (u, l) => `<a class="btn" href="${u}">${l}</a>`, emptyBox: t => `<div class="inline-empty">${esc(t)}</div>` };
 const fakeId = n => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
 const BG = fakeId(1), OTHER = fakeId(2), GRP = fakeId(3);
-const WS = '/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-example/providers/Microsoft.OperationalInsights/workspaces/law-breakglass';
+const WS = '/subscriptions/11111111-2222-3333-4444-555555555555/resourceGroups/rg-breakglass/providers/Microsoft.OperationalInsights/workspaces/law-breakglass';
 
 function graph({ azure = true } = {}) {
   const calls = [];
@@ -24,7 +24,7 @@ function graph({ azure = true } = {}) {
     return { rows: [] }; };
   const request = async (u, o = {}) => { calls.push(u);
     if (u.startsWith(`/v1.0/users/${BG}`)) return { id: BG, displayName: 'Break Glass 1', userPrincipalName: 'globaladmin01@x.onmicrosoft.com', accountEnabled: true, signInActivity: { lastSignInDateTime: '2026-09-01T00:00:00Z' } };
-    if (u.startsWith(`/v1.0/users/${OTHER}`)) return { id: OTHER, displayName: 'Aaron', userPrincipalName: 'aaron@x.com', accountEnabled: true };
+    if (u.startsWith(`/v1.0/users/${OTHER}`)) return { id: OTHER, displayName: 'Megan', userPrincipalName: 'megan@x.com', accountEnabled: true };
     if (u.startsWith('/subscriptions?')) { assert.equal(o.origin, 'https://management.azure.com'); return { value: [{ subscriptionId: '11111111-2222-3333-4444-555555555555', displayName: 'Free Azure Trial' }] }; }
     if (u.includes('scheduledQueryRules')) return { value: [{ id: '/subscriptions/s/rg/r/breakglass-signin', name: 'breakglass-signin', properties: { enabled: true, criteria: { allOf: [{ query: 'SigninLogs | where UserPrincipalName in~ ("GlobalAdmin01@x.onmicrosoft.com")' }] } } }] };
     if (u.includes('/api/query')) { calls.push(JSON.stringify(o.body)); return { Tables: [{ Columns: [{ ColumnName: 'Table' }, { ColumnName: 'Rows' }], Rows: [['SigninLogs', 1483]] }] }; }

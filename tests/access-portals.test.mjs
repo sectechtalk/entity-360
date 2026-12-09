@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { accessPortalLinks, accessPortalLinksHtml, accessPortalNote } from '../public/access-portals.js';
 
-const TENANT = '3a871f00-1111-2222-3333-444455556666';
+const TENANT = '0a1b2c00-1111-2222-3333-444455556666';
 const USER = { id: '8f210001-6b21-4818-83bc-fae28e1242ab', type: 'user' };
 const APP = { id: '11111111-2222-3333-4444-555555555555', type: 'application', appId: '99999999-8888-7777-6666-555555555555' };
 const TABS = ['ca', 'roles', 'packages', 'groups', 'apps', 'au', 'pimreq', 'audit', 'prov'];
@@ -34,7 +34,7 @@ test('user and app tabs open that object\'s own blade', () => {
   assert.ok(roles[2].url.endsWith('/ActivationMenuBlade/~/aadmigratedroles'));
   assert.ok(roles[1].url.startsWith('https://portal.azure.com/') && roles[1].url.endsWith(`/AdministrativeRole/userId/${USER.id}`));
   for (const l of accessPortalLinks('apps', { tenant: TENANT, entity: USER })) assert.ok(l.url.endsWith(`/AssignedApplications/userId/${USER.id}`), l.url);
-  // Menu ids Aaron saw fall back to the user overview must not come back.
+  // Menu ids the owner saw fall back to the user overview must not come back.
   for (const tab of TABS) for (const l of accessPortalLinks(tab, { tenant: TENANT, entity: USER })) assert.doesNotMatch(l.url, /~\/(Applications|AzureRoleAssignments)\//);
   assert.ok(accessPortalLinks('groups', { tenant: TENANT, entity: USER })[0].url.endsWith(`/Groups/userId/${USER.id}`));
   assert.ok(accessPortalLinks('apps', { tenant: TENANT, entity: APP })[0].url.endsWith(`/Permissions/objectId/${APP.id}/appId/${APP.appId}`));
@@ -84,14 +84,17 @@ test('links stack one per line under a note that says what they open, on every t
   assert.match(accessPortalNote('roles', USER), /different page: your own PIM roles/);
 });
 
-test('Access tabs are in alphabetical order with a | between them', async () => {
+test('Access and Logs and Events tabs are in alphabetical order with a | between them', async () => {
   const html = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
   const strip = html.match(/aria-label="Access">(.*?)<\/div>/)[1];
   const names = [...strip.matchAll(/>([^<]+)<\/button>/g)].map(m => m[1]);
   assert.deepEqual(names, [...names].sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase())));
-  assert.equal(names.length, 11);
+  assert.equal(names.length, 9);
+  assert.deepEqual(names.filter(n => /audit|PIM requests|Provisioning/.test(n)), [], 'event logs moved to Logs and Events');
+  const ev = [...html.match(/aria-label="Logs and events">(.*?)<\/div>/)[1].matchAll(/>([^<]+)<\/button>/g)].map(m => m[1]);
+  assert.deepEqual(ev, ['Authorization log', 'Azure activity', 'Entra audit', 'PIM requests', 'Provisioning', 'Sign-ins']);
   const css = await readFile(new URL('../public/styles.css', import.meta.url), 'utf8');
-  assert.match(css, /#access-page \.tab:not\(\[hidden\]\) ~ \.tab:not\(\[hidden\]\)::before\{content:'\|'/);
+  assert.match(css, /#access-page \.tab:not\(\[hidden\]\) ~ \.tab:not\(\[hidden\]\)::before,#events-tabs \.tab:not\(\[hidden\]\) ~ \.tab:not\(\[hidden\]\)::before\{content:'\|'/);
 });
 
 // Each of these was opened in a signed-in browser (2026-11-14) and showed the named page. Earlier guesses

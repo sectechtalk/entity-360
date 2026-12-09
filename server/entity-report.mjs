@@ -2,7 +2,7 @@
 // gathered with the viewer's delegated token at request time and rendered by server/pdf.mjs. Nothing is stored.
 // Every source is read independently: one that fails becomes a "Could not be read" section with the reason,
 // never a silently missing section.
-import { GUID, fail, describeError, queryUrl, odata } from './model.mjs';
+import { GUID, fail, describeError, queryUrl, odata, SOURCE } from './model.mjs';
 import { liveReport, activityReport, defenderReport, DEFENDER_DAYS } from './live.mjs';
 import { adminUnits, adGroups, pimRequests, provisioning, appSso } from './bucket3.mjs';
 import { pimTable } from './pim.mjs';
@@ -222,14 +222,23 @@ function identityDocument(g, { viewer, hosting, azure }) {
   // Admin roles (Entra) and Azure roles
   const roles = policies.filter(p => p.kind === 'Role' && p.source === 'roles'), azureRoles = policies.filter(p => p.kind === 'Role' && p.source === 'azure');
   sections.push(section('Entra admin roles', [
-    text('Active and eligible directory roles: direct, through a role-assignable group, or eligible through PIM for Groups. Permissions are summarized from the role definition.', 'muted'),
-    roles.length ? table([['Role', 2], ['Status', 1], ['How assigned', 2.5], ['Scope', 2], ['Timing', 1.6], ['Permissions', 3], ['PIM activation rules', 2.5]], sortBy(roles, r => r.name).map(r => [r.name, r.status, r.assignment, r.scopeName || r.evidence?.directoryScopeId || '/', r.timing?.text || '', r.permissionText, r.activation])) : text('No Entra admin roles.'),
+    text('Active and eligible directory roles: direct, through a role-assignable group, or eligible through PIM for Groups. Permissions are summarized from the role definition. Tier is the Enterprise Access Model tier from the EntraOps classification (MIT).', 'muted'),
+    roles.length ? table([['Role', 2], ['Tier', 1.4], ['Status', 1], ['How assigned', 2.3], ['Scope', 1.8], ['Timing', 1.5], ['Permissions', 2.6], ['PIM activation rules', 2.3]], sortBy(roles, r => r.name).map(r => [r.name, r.tierLabel || 'Unclassified', r.status, r.assignment, r.scopeName || r.evidence?.directoryScopeId || '/', r.timing?.text || '', r.permissionText, r.activation])) : text('No Entra admin roles.'),
     core.pimGroups ? heading('PIM for Groups eligibility') : null,
     core.pimGroups ? (core.pimGroups.readable ? (core.pimGroups.rows.length ? table([['Group', 3], ['Access', 1], ['Eligibility ends', 2]], core.pimGroups.rows.map(r => [r.group, r.access, r.end || 'Permanent'])) : text('No PIM for Groups eligibility.')) : callout(`Could not be read: ${core.pimGroups.reason}`)) : null,
   ], { status: roles.length ? 'ok' : 'empty', summary: `${roles.filter(r => r.status !== 'Eligible').length} active, ${roles.filter(r => r.status === 'Eligible').length} eligible` }));
   sections.push(azure ? section('Azure roles (RBAC)', [
-    azureRoles.length ? table([['Role', 2], ['Status', 1], ['How assigned', 2], ['Detail', 5]], sortBy(azureRoles, r => r.name).map(r => [r.name, r.status, r.assignment, r.detail])) : text('No Azure role assignments in any subscription or management group you can read.'),
+    azureRoles.length ? table([['Role', 2], ['Tier', 1.4], ['Status', 1], ['How assigned', 2], ['Detail', 4]], sortBy(azureRoles, r => r.name).map(r => [r.name, r.tierLabel || 'Unclassified', r.status, r.assignment, r.detail])) : text('No Azure role assignments in any subscription or management group you can read.'),
   ], { status: azureRoles.length ? 'ok' : 'empty', summary: `${azureRoles.length} assignment(s)` }) : section('Azure roles (RBAC)', [], { status: 'unavailable', reason: 'Azure is not connected for this sign-in. Use Connection & setup > Connect Azure, then run the report again.' }));
+
+  // Intune and Defender XDR roles (users only; read live through Graph)
+  if (isUser) for (const [src, title, none] of [['intuneRoles', 'Intune roles', 'No Intune role assignments reach this user or any of its groups.'], ['defenderRoles', 'Defender XDR roles', 'No Defender XDR unified RBAC assignments reach this user or any of its groups.']]) {
+    const rows = policies.filter(p => p.kind === 'Role' && p.source === src);
+    const gone = [...(core.unavailable || []), ...(core.partialReasons || [])].find(u => String(u.source).startsWith(SOURCE[src].name));
+    sections.push(gone && !rows.length ? section(title, [], { status: 'unavailable', reason: gone.reason }) : section(title, [
+      rows.length ? table([['Role', 2], ['Tier', 1.4], ['How assigned', 2.3], ['Scope', 2.3], ['Permissions', 2.8]], sortBy(rows, r => r.name).map(r => [r.name, r.tierLabel || 'Unclassified', r.assignment, r.scopeName, r.permissionText])) : text(none),
+    ], { status: rows.length ? 'ok' : 'empty', summary: `${rows.length} assignment(s)` }));
+  }
 
   // PIM (all types) and PIM request history
   if (isUser) {

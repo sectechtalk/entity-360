@@ -54,10 +54,11 @@ test('browser: a linked page opens, the URL follows navigation, and Back returns
     await page.goto(`http://127.0.0.1:${h.port}/#licenses`);
     await page.waitForFunction(() => document.querySelector('#mode-badge')?.textContent.includes('LIVE'), null, { timeout: 15000 });
     assert.equal(await page.textContent('#page-title'), 'Licenses');
-    await page.click('#navigation a[data-view="signins"]');
+    // Sign-ins is a tab of Logs and Events; it keeps its own address.
+    await page.click('#navigation [data-view="events"]'); await page.click('#events-tabs .tab[data-tab="signins"]');
     assert.equal(new URL(page.url()).hash, '#signins');
-    assert.equal(await page.textContent('#page-title'), 'Sign-ins');
-    await page.goBack(); await page.waitForFunction(() => document.querySelector('#page-title').textContent === 'Licenses');
+    assert.equal(await page.textContent('#page-title'), 'Logs and events');
+    await page.goBack(); await page.goBack(); await page.waitForFunction(() => document.querySelector('#page-title').textContent === 'Licenses');
     assert.equal(new URL(page.url()).hash, '#licenses');
     await page.click('.app-switcher-toggle');
     assert.equal(await page.locator('.app-switch-list [aria-current="page"]').count(), 1);

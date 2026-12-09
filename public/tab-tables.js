@@ -1,3 +1,4 @@
+import { exoPanel, exoUrl } from './exo-access.js';
 // Coverage bucket 3 tables. Pure renderers: data in, HTML out. Helpers come from the caller.
 export const B3_TABS = {
   au: { table: 'adminUnits', title: 'Administrative units', intro: 'Administrative units this identity belongs to, how membership is set, and the roles scoped to each unit.', scope: 'AdministrativeUnit.Read.All', headers: ['Unit', 'Membership', 'Management', 'Roles scoped to it', ''] },
@@ -5,6 +6,7 @@ export const B3_TABS = {
   pimreq: { table: 'pimRequests', title: 'PIM requests', intro: 'Directory role requests for this principal: activations, assignments and their status. Microsoft Graph does not return the approver on this API.', scope: 'RoleManagement.Read.Directory', headers: ['Role', 'Action', 'Status', 'Approver', 'Justification', 'Created'] },
   audit: { table: 'entraAudit', title: 'Entra audit', intro: 'Entra directory audit events with this identity as actor or target, last 7 days. RoleManagement is the PIM category.', scope: 'AuditLog.Read.All', headers: ['Time', 'Activity', 'Category', 'Initiator', 'Target', 'Result', 'Role'] },
   prov: { table: 'provisioning', title: 'Provisioning', intro: 'Entra provisioning events for this identity, last 7 days. Needs Entra ID P1 or P2.', scope: 'AuditLog.Read.All', headers: ['Time', 'App', 'Action', 'Status', 'Error', 'Target'] },
+  exo: { title: 'Exchange & Purview', custom: true, usersOnly: true },
   sso: { table: 'appSso', title: 'App roles and SSO', intro: 'App roles this application defines, its single sign-on mode and reply URLs.', scope: 'Application.Read.All', headers: ['App role', 'Value', 'Allowed members', 'State'], appsOnly: true },
 };
 const ACTIONS = { selfActivate: 'Self activate', selfDeactivate: 'Self deactivate', selfExtend: 'Self extend', selfRenew: 'Self renew', adminAssign: 'Admin assign', adminRemove: 'Admin remove', adminUpdate: 'Admin update', adminExtend: 'Admin extend', adminRenew: 'Admin renew' };
@@ -38,6 +40,7 @@ export function adSource(ad, esc) {
 
 // One bucket 3 tab: heading, loading or error state, table, notes.
 export function b3Panel(key, st, h) {
+  if (key === 'exo') return exoPanel(st, h);
   const t = B3_TABS[key], { esc, emptyBox } = h;
   const head = `<div class="panel-heading"><div><h2>${esc(t.title)}${st?.data ? ` <span class="count">${st.data.rows.length}</span>` : ''}</h2><p>${esc(t.intro)}</p></div></div>`;
   if (!st || st.loading) return head + '<p class="muted">Loading</p>';
@@ -51,7 +54,7 @@ export function b3Panel(key, st, h) {
   return head + adUser + adSrc + sso + (rows.length ? `<div class="table-wrap"><table class="event-table" data-table-id="access-${key}"><thead><tr>${t.headers.map(x => `<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>` : emptyBox(empty)) + notes;
 }
 
-export const b3Url = (key, entity) => `/api/tab-table?table=${B3_TABS[key].table}&id=${encodeURIComponent(entity.id)}&type=${encodeURIComponent(entity.type || 'user')}&appId=${encodeURIComponent(entity.appId || '')}`;
+export const b3Url = (key, entity) => key === 'exo' ? exoUrl(entity) : `/api/tab-table?table=${B3_TABS[key].table}&id=${encodeURIComponent(entity.id)}&type=${encodeURIComponent(entity.type || 'user')}&appId=${encodeURIComponent(entity.appId || '')}`;
 
 // CA What If inputs, shown above the Conditional Access table.
 export const WHATIF_FIELDS = [

@@ -17,7 +17,7 @@ const E2 = '77777777-7777-4777-8777-777777777777', D2 = '88888888-8888-4888-8888
 const denied = () => { throw Object.assign(new Error('denied'), { status: 403 }); };
 const notFound = () => { throw Object.assign(new Error('nf'), { status: 404 }); };
 const entraDev = { id: E1, deviceId: D1, displayName: 'DEVICE02', operatingSystem: 'Windows', operatingSystemVersion: '10.0.26100', trustType: 'AzureAd', accountEnabled: true, registrationDateTime: '2026-01-01T00:00:00Z', deviceOwnership: 'Company' };
-const intuneDev = { id: M1, deviceName: 'DEVICE02', serialNumber: 'SN123', manufacturer: 'Contoso', model: 'Book 5', operatingSystem: 'Windows', osVersion: '10.0.26100.1', complianceState: 'compliant', isEncrypted: true, enrolledDateTime: '2026-01-02T00:00:00Z', lastSyncDateTime: '2026-11-12T00:00:00Z', managedDeviceOwnerType: 'company', userId: U1, userPrincipalName: 'aaron@example.test', userDisplayName: 'Aaron', azureADDeviceId: D1 };
+const intuneDev = { id: M1, deviceName: 'DEVICE02', serialNumber: 'SN123', manufacturer: 'Contoso', model: 'Book 5', operatingSystem: 'Windows', osVersion: '10.0.26100.1', complianceState: 'compliant', isEncrypted: true, enrolledDateTime: '2026-01-02T00:00:00Z', lastSyncDateTime: '2026-11-12T00:00:00Z', managedDeviceOwnerType: 'company', userId: U1, userPrincipalName: 'megan@example.test', userDisplayName: 'Megan', azureADDeviceId: D1 };
 
 test('device search joins Entra and Intune on the Entra device ID and searches serial numbers exactly', async () => {
   const seen = [];
@@ -50,10 +50,10 @@ test('mergeDeviceRows lists Intune-only and Entra-only devices separately and ne
 });
 test('entity search returns devices with people and apps, and still answers when only device search is allowed', async () => {
   const api = { async request(url) { if (url.startsWith('/v1.0/users') || url.startsWith('/v1.0/servicePrincipals')) return denied(); if (url.startsWith('/v1.0/devices')) return { value: [entraDev] }; return { value: [] }; } };
-  const r = await searchLive(api, 'ABLAP', 't1');
+  const r = await searchLive(api, 'DEVICE', 't1');
   assert.deepEqual(r.entities.map(e => [e.type, e.name, e.tenant]), [['device', 'DEVICE02', 't1']]);
   const none = { async request() { return denied(); } };
-  await assert.rejects(searchLive(none, 'ABLAP', 't1'), e => e.status === 403);
+  await assert.rejects(searchLive(none, 'DEVICE', 't1'), e => e.status === 403);
 });
 test('device details: full facts, people from Intune primary user, Entra owners and (beta) logged-on users', async () => {
   const seen = [];
@@ -64,11 +64,11 @@ test('device details: full facts, people from Intune primary user, Entra owners 
       if (url.startsWith('/v1.0/deviceManagement/managedDevices?')) return { value: [intuneDev] };
       if (url.startsWith(`/beta/deviceManagement/managedDevices/${M1}`)) return { usersLoggedOn: [{ userId: U1, lastLogOnDateTime: '2026-11-12T08:00:00Z' }, { userId: U3, lastLogOnDateTime: '2026-11-11T08:00:00Z' }] };
       if (url.startsWith(`/v1.0/users/${U3}`)) return { id: U3, displayName: 'Shared Sam', userPrincipalName: 'sam@example.test', accountEnabled: true };
-      if (url.startsWith(`/v1.0/users/${U1}`)) return { id: U1, displayName: 'Aaron', userPrincipalName: 'aaron@example.test', accountEnabled: true };
+      if (url.startsWith(`/v1.0/users/${U1}`)) return { id: U1, displayName: 'Megan', userPrincipalName: 'megan@example.test', accountEnabled: true };
       return notFound();
     },
     async pages(url) {
-      if (url.includes('/registeredOwners/')) return { rows: [{ id: U1, displayName: 'Aaron', userPrincipalName: 'aaron@example.test', accountEnabled: true }], truncated: false };
+      if (url.includes('/registeredOwners/')) return { rows: [{ id: U1, displayName: 'Megan', userPrincipalName: 'megan@example.test', accountEnabled: true }], truncated: false };
       if (url.includes('/registeredUsers/')) return { rows: [{ id: U2, displayName: 'Bea', userPrincipalName: 'bea@example.test', accountEnabled: false }], truncated: false };
       return { rows: [], truncated: false };
     },
@@ -78,7 +78,7 @@ test('device details: full facts, people from Intune primary user, Entra owners 
   assert.equal(r.device.encrypted, true); assert.equal(r.device.ownership, 'Corporate'); assert.equal(r.device.joinType, 'Entra joined');
   assert.match(r.device.entraLink, new RegExp(E1)); assert.match(r.device.intuneLink, new RegExp(M1));
   assert.deepEqual(r.people.map(p => [p.name, p.relations]), [
-    ['Aaron', ['Primary user (Intune)', 'Registered owner (Entra)', 'Logged on (Intune)']],
+    ['Megan', ['Primary user (Intune)', 'Registered owner (Entra)', 'Logged on (Intune)']],
     ['Bea', ['Registered user (Entra)']],
     ['Shared Sam', ['Logged on (Intune)']],
   ]);
@@ -116,7 +116,7 @@ test('a person’s Devices page adds Entra devices that are not in Intune and li
 test('liveReport reads registered and owned devices for a user', async () => {
   const id = U1, range = { from: '2026-11-01T00:00:00.000Z', to: '2026-11-13T00:00:00.000Z' };
   const api = {
-    async request(url) { if (url === `/v1.0/users/${id}`) return { id, displayName: 'Aaron', userPrincipalName: 'aaron@example.test' }; return denied(); },
+    async request(url) { if (url === `/v1.0/users/${id}`) return { id, displayName: 'Megan', userPrincipalName: 'megan@example.test' }; return denied(); },
     async pages(url) {
       if (url.includes('/registeredDevices/microsoft.graph.device')) return { rows: [{ id: E2, deviceId: D2, displayName: 'BYOD-PHONE', trustType: 'Workplace' }], truncated: false };
       if (url.includes('/ownedDevices/microsoft.graph.device')) return { rows: [{ id: E2, deviceId: D2, displayName: 'BYOD-PHONE', trustType: 'Workplace' }], truncated: false };

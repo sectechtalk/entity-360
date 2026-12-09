@@ -73,7 +73,7 @@ test('MCP live: E360 app roles gate tools like the web app, and every call is au
   const audit = { record: r => records.push(r) };
   let roles = [];
   let unconfirmed = false;
-  const live = async () => ({ mode: 'live', api: denied, tenant: 't', azure: false, roles, rolesUnconfirmed: unconfirmed, enforce: true, requester: { upn: 'aaron@example.com', objectId: ALEX } });
+  const live = async () => ({ mode: 'live', api: denied, tenant: 't', azure: false, roles, rolesUnconfirmed: unconfirmed, enforce: true, requester: { upn: 'megan@example.com', objectId: ALEX } });
   const client = await connect(live, { audit, transport: 'http' });
   let r = await client.callTool({ name: 'investigate', arguments: { id: ALEX } });
   assert.equal(r.isError, true);
@@ -92,7 +92,7 @@ test('MCP live: E360 app roles gate tools like the web app, and every call is au
   assert.deepEqual(records.map(x => [x.tool, x.outcome]), [['investigate', 'denied'], ['access_report', 'denied'], ['findings', 'ok'], ['access_report', 'failed']]);
   assert.equal(records[0].type, 'mcp-tool');
   assert.equal(records[0].transport, 'http');
-  assert.equal(records[0].requester.upn, 'aaron@example.com');
+  assert.equal(records[0].requester.upn, 'megan@example.com');
   assert.equal(records[1].scopeId, ALEX);
   assert.equal(records[3].scopeId, null, 'a user id is never written as an access-report scope');
 });
@@ -164,7 +164,7 @@ const ENV = { ENTRA_TENANT_ID: '11111111-1111-4111-8111-111111111111', ENTRA_CLI
 function fakeClient({ roles = ['E360.Admin'], tenant = ENV.ENTRA_TENANT_ID } = {}) {
   const calls = { authUrl: null, byCode: null, options: null };
   let cacheText = '';
-  const account = { homeAccountId: 'home-1', username: 'aaron@example.com', tenantId: tenant, localAccountId: ALEX, idTokenClaims: { oid: ALEX } };
+  const account = { homeAccountId: 'home-1', username: 'megan@example.com', tenantId: tenant, localAccountId: ALEX, idTokenClaims: { oid: ALEX } };
   return {
     calls,
     create(options) {
@@ -193,7 +193,7 @@ test('MCP sign-in: auth code + PKCE on a localhost listener, cache saved through
   const port = await freePort();
   const result = await auth.signIn({ port, log: () => {}, open: url => { opened = url; const state = new URL(url).searchParams.get('state'); fetch(`http://127.0.0.1:${port}/auth/callback?code=abcdefghijkl&state=${state}`).catch(() => {}); } });
   assert.ok(opened);
-  assert.equal(result.account, 'aaron@example.com');
+  assert.equal(result.account, 'megan@example.com');
   assert.deepEqual(result.roles, ['E360.Admin']);
   assert.equal(fake.calls.authUrl.redirectUri, `http://localhost:${port}/auth/callback`);
   assert.equal(fake.calls.authUrl.codeChallengeMethod, 'S256');
@@ -205,7 +205,7 @@ test('MCP sign-in: auth code + PKCE on a localhost listener, cache saved through
   const ctx = await auth.context({ fetcher: async () => new Response('{}') });
   assert.equal(ctx.mode, 'live');
   assert.deepEqual(ctx.roles, ['E360.Admin']);
-  assert.equal(ctx.requester.upn, 'aaron@example.com');
+  assert.equal(ctx.requester.upn, 'megan@example.com');
   assert.equal(ctx.enforce, true);
   assert.equal((await auth.status()).signedIn, true);
   await auth.signOut();

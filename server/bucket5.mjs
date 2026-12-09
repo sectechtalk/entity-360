@@ -2,6 +2,7 @@
 // Each page returns { tables: [{ title, note, columns, rows }], notes }. A cell is text or { text, link }.
 import { fail, describeError } from './model.mjs';
 import { TENANT_PAGES } from './pages/tenant.mjs';
+import { EXCHANGE_PAGES } from './pages/exchange.mjs';
 import { AUTH_PAGES } from './pages/auth.mjs';
 import { EXTERNAL_PAGES } from './pages/external.mjs';
 import { GOVERNANCE_PAGES } from './pages/governance.mjs';
@@ -9,7 +10,7 @@ import { APPS_PAGES } from './pages/apps.mjs';
 import { ONPREM_PAGES } from './pages/onprem.mjs';
 import { STRENGTH_PAGES } from './pages/strength.mjs';
 
-export const B5_PAGES = { ...TENANT_PAGES, ...ONPREM_PAGES, ...AUTH_PAGES, ...STRENGTH_PAGES, ...EXTERNAL_PAGES, ...GOVERNANCE_PAGES, ...APPS_PAGES };
+export const B5_PAGES = { ...TENANT_PAGES, ...EXCHANGE_PAGES, ...ONPREM_PAGES, ...AUTH_PAGES, ...STRENGTH_PAGES, ...EXTERNAL_PAGES, ...GOVERNANCE_PAGES, ...APPS_PAGES };
 // Pages that stay out of the nav until their scope is consented. Write scopes are never requested.
 export const B5_DEFERRED = [
   ['TENANT', 'Attributes', 'CustomSecAttributeDefinition.Read.All'],

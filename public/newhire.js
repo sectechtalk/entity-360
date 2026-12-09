@@ -5,14 +5,14 @@
 
 export const NEWHIRE_VIEWS = {
   start: ['Start here', 'What Entity 360 is, where everything lives, and what to do in your first 15 minutes.'],
-  needs: ['What it needs', 'Which Entity 360 role, Entra role and license each page needs, so you know why a page is empty or locked.'],
+  needs: ['Project setup', 'How Entity 360 runs on this PC, and which Entity 360 role, Entra role and license each page needs, so you know why a page is empty or locked.'],
 };
 
 // [step, what to do, page to open]
 export const FIRST_STEPS = [
-  ['Look at yourself first', 'Open My account > Summary. It reads your own account with your own sign-in, so it always works and shows you what every other page looks like for a real person.', 'my-summary'],
+  ['Look at yourself first', 'Open MY ACCOUNT > My summary. It reads your own account with your own sign-in, so it always works and shows you what every other page looks like for a real person.', 'my-summary'],
   ['Pick a person', 'Press / (or use Change user at the top) and type a name, email, app ID, device name or serial number. Summary then shows counts for that person; each count opens the page with the rows.', 'summary'],
-  ['Answer "why was I blocked?"', 'Open Sign-ins and select a failed sign-in. Entity 360 shows the error, the Conditional Access policies that applied and what to change.', 'signins'],
+  ['Answer "why was I blocked?"', 'Open INVESTIGATE > Logs and events > Sign-ins and select a failed sign-in. Entity 360 shows the error, the Conditional Access policies that applied and what to change.', 'signins'],
   ['Answer "what can this person reach?"', 'Open Access: Conditional Access, admin roles and groups for the selected person. Need it for a whole group or role? Governance > Access report.', 'access'],
   ['Work the security queue', 'Open Incidents: what Defender XDR and Identity Protection raised in the last 30 days, ranked. Open person or Open device starts the investigation from the alert.', 'incidents'],
   ['Find a device', 'Device lookup takes a device name, serial number or ID and shows the device and the people who use it.', 'device'],
@@ -21,14 +21,16 @@ export const FIRST_STEPS = [
 
 // [menu section, what it is for]
 export const MENU_MAP = [
-  ['INVESTIGATE', 'The Incidents queue, then everything about one selected person, app or device: sign-ins, access, PIM, devices, Azure activity, Intune health.'],
-  ['MY ACCOUNT', 'The same views for you, plus My PIM, where you turn on your own eligible roles.'],
-  ['MORE TOOLS', 'Licenses, billing, onboarding steps, links to every admin portal, Defender, break-glass (emergency access) accounts and saved log queries.'],
-  ['TENANT', 'Tenant-wide settings: findings, user and guest settings, domains, roles and admin units.'],
-  ['ON-PREM AD', 'Whether accounts from the on-premises Active Directory are syncing to Entra ID, and the synced groups.'],
-  ['AUTHENTICATION', 'Which sign-in methods are allowed, who has registered MFA, and the Conditional Access policies.'],
+  ['NEW HIRE', 'Start here (this page); Project setup, which says how Entity 360 runs on this PC and which role or license a locked or empty page is waiting for; and Feature requests, where anyone signed in asks for a feature or reports a bug (filed as an r360 ticket).'],
+  ['INVESTIGATE', 'Everything about one selected person, app or device: Summary, Access (Conditional Access, admin roles, groups, Exchange and Purview), PIM, Devices and Device lookup, plus the Incidents queue, Intune Health checks and Remediation results, and Logs and events (sign-ins, Azure activity, Entra audit, PIM requests, provisioning, authorization log).'],
+  ['MY ACCOUNT', 'The same views for you: My summary, My sign-ins, My access, My device, and My PIM, where you turn on your own eligible roles and PIM groups.'],
+  ['MORE TOOLS', 'Licenses, billing, deployment and onboarding steps, links to every Azure and admin portal, Defender, break-glass (emergency access) accounts and saved log queries.'],
+  ['HOW-TO', 'Identity setup: step-by-step processes checked in the real portal (PIM-enabled groups, Microsoft 365 groups, dynamic groups, Conditional Access), each with PowerShell.'],
+  ['TENANT', 'Tenant-wide: Security hardening findings (Entra and AD posture), tenant settings, domains, directory roles, and Exchange role groups with their members.'],
+  ['ON-PREM AD', 'Whether accounts from the on-premises Active Directory are syncing to Entra ID (Sync health), and the AD groups.'],
+  ['AUTHENTICATION', 'Which sign-in methods are allowed, who has registered MFA, how strong each MFA method is, and the Conditional Access policies.'],
   ['EXTERNAL', 'Guest accounts and cross-tenant access settings.'],
-  ['GOVERNANCE', 'Access packages, PIM across Entra and Azure, and the on-demand access report.'],
+  ['GOVERNANCE', 'Entitlements (access packages), PIM for Entra roles and groups, PIM for Azure resources, and the on-demand access report.'],
   ['APPS', 'Enterprise apps, app registrations and the permissions people and admins have consented to.'],
   ['TOOLS', 'Error code lookup.'],
 ];
@@ -58,7 +60,7 @@ export const QUESTIONS = [
 export const APP_ROLES = [
   ['E360.Reader', 'Group sg-e360-reader (eligible through PIM)', 'Nearly every page: INVESTIGATE, MY ACCOUNT, Licenses, Deployment, Findings and the tenant pages.'],
   ['E360.SignIns', 'App role assigned by an administrator', 'Sign-ins.'],
-  ['E360.Intune', 'App role assigned by an administrator', 'Health checks and Remediation results.'],
+  ['E360.Intune', 'Group sg-e360-intune (eligible through PIM)', 'Health checks and Remediation results.'],
   ['E360.Billing', 'Group sg-e360-billing (eligible through PIM)', 'Billing.'],
   ['E360.Admin', 'Group sg-e360-admin (eligible through PIM)', 'Authorization log and Access report. Includes E360.Reader.'],
 ];
@@ -101,12 +103,26 @@ export function startPage(el) {
     el('div', { className: 'panel' },
       el('h2', { textContent: 'Words you will hear' }),
       el('dl', { className: 'newhire-terms' }, ...GLOSSARY.flatMap(([k, v]) => [el('dt', { textContent: k }), el('dd', { textContent: v })]))),
-    el('p', { className: 'muted' }, 'A page is locked or empty? ', linkTo(el, 'needs', 'What it needs'), el('span', { textContent: ' says which role or license it is waiting for.' })),
+    el('p', { className: 'muted' }, 'A page is locked or empty? ', linkTo(el, 'needs', 'Project setup'), el('span', { textContent: ' says which role or license it is waiting for.' })),
   ];
 }
 
+// [what, PowerShell] for the always-on local copy. Taken from README.md (Run it always on, Run locally).
+export const LOCAL_RUN = [
+  ['Open it', 'http://localhost:3600 (bound to 127.0.0.1 only, so only this PC can reach it)'],
+  ['After a merge: pull main into the run copy and restart', 'cd C:\\src\\identity; .\\Install-E360Local.ps1 -Update -Apply'],
+  ['Is it running? Task state, port and health', 'C:\\src\\identity\\Install-E360Local.ps1 -Status'],
+  ['First install (dry run first, then -Apply)', 'C:\\src\\identity\\Install-E360Local.ps1; C:\\src\\identity\\Install-E360Local.ps1 -Apply'],
+  ['Look around with fictional Contoso data, no sign-in', "$env:DEMO_MODE='true'; npm start   (in a dev clone, not the run copy)"],
+];
+
 export function needsPage(el) {
   return [
+    el('div', { className: 'panel newhire-lead' },
+      el('h2', { textContent: 'How Entity 360 runs here' }),
+      el('p', { textContent: 'Entity 360 runs always on, on one Windows PC: a scheduled task starts it at logon from a clean copy of main in C:\\e360-local and restarts it if it stops. You never start it with npm start. It needs Node 22, an az login that can sign with the Key Vault key, and the Entity 360 app registration (no client secret).' }),
+      table(el, ['To do this', 'Run this in PowerShell 7'], LOCAL_RUN),
+      el('p', { className: 'muted', textContent: 'Developer setup, settings (.env.example), the AD connector and hosting in Azure are in README.md and DEPLOY.md in the repository.' })),
     el('div', { className: 'panel newhire-lead' },
       el('h2', { textContent: 'Three things decide what you can see' }),
       el('ol', {},

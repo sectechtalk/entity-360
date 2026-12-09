@@ -1,7 +1,7 @@
 // Friendly in-page denial for pages the signed-in user lacks an app role for.
 // Roles granted through a PIM-for-Groups group: activate the group, then Check my roles again (the server asks Entra for a
 // fresh ID token). The server also re-checks on its own every 5 minutes, and drops a role as soon as Entra stops issuing it.
-export const ROLE_GROUPS = { 'E360.Reader': 'sg-e360-reader', 'E360.Billing': 'sg-e360-billing', 'E360.Admin': 'sg-e360-admin' };
+export const ROLE_GROUPS = { 'E360.Reader': 'sg-e360-reader', 'E360.Intune': 'sg-e360-intune', 'E360.Billing': 'sg-e360-billing', 'E360.Admin': 'sg-e360-admin' };
 import { PIM_ACTIVATION_LINKS } from './device-links.js';
 import { hasRole } from './role-model.js';
 // The app keeps PIM activation links in one place (device-links.js); reuse its Groups tab.

@@ -155,7 +155,10 @@ test('My PIM: no app role, but only ever the signed-in principal', async () => {
   await assert.rejects(pimRequest(api, { id: '' }, { type: 'Group', action: 'activate', target: { groupId: G, accessId: 'member' }, reason: 'x', minutes: 60 }), /object id/);
   const srv = read('server/index.mjs');
   assert.match(srv, /const pimMe = s => \{ const id = s\.account\?\.idTokenClaims\?\.oid/);
-  assert.match(srv, /app\.post\('\/api\/me\/pim\/request'[\s\S]{0,400}pimRequest\(api, me, req\.body\)/);
+  // One handler for My PIM and the elevation API's activate: always the signed-in principal (pimMe), never a body field.
+  assert.match(srv, /const pimRequestRoute = source => async \(req, res\) => \{[\s\S]{0,400}me = pimMe\(s\)[\s\S]{0,400}pimRequest\(api, me, req\.body\)/);
+  assert.match(srv, /app\.post\('\/api\/me\/pim\/request', pimRequestRoute\('my-pim'\)\)/);
+  assert.match(srv, /app\.post\('\/api\/elevation\/activate'[^\n]*pimRequestRoute\('elevate'\)/);
   assert.match(srv, /app\.get\('\/api\/me\/pim', async \(req, res\) => res\.json\(await pimTable\(pimApi\(req\.session\), pimMe\(req\.session\)/);
   assert.doesNotMatch(srv, /'\/api\/account\/pim/);
   assert.equal(roleForPath('/api/investigate/pim'), 'E360.Reader');

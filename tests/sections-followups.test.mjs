@@ -1,4 +1,4 @@
-// Follow-ups to the collapsed-sections rule (Aaron, 2026-11-27: "On EVERY page I want the default of collapsible
+// Follow-ups to the collapsed-sections rule (owner, 2026-11-27: "On EVERY page I want the default of collapsible
 // sections to be collapsed" and "EVERY button on every page ... MUST give feedback"): rail groups start collapsed,
 // the page heading has Expand all, Export still finds tables in collapsed sections, and presses that start no request
 // still show feedback.

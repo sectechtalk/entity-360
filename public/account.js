@@ -2,8 +2,9 @@ import { pageSlice, pagerHtml, wirePager, DEFAULT_PAGE_SIZE } from './paging.js'
 import { multiSelectHtml, wireMultiSelects, filterOptions, applyFilters } from './multiselect.js';
 import { GROUP_KINDS, ROLE_KINDS, ACCESS_MEMBERSHIPS, accessRows, accessLink, accessType, roleTiming, isRoleRow } from './group-types.js';
 import { partialMessage } from './access-text.js';
-import { entraDeviceLink, intuneDeviceLink, intuneMatch, PIM_ACTIVATION_LINKS, joinTypeLabel } from './device-links.js';
-export function createAccountView({ api, session, esc, external, onSources, openConnection }) {
+import { PIM_ACTIVATION_LINKS } from './device-links.js';
+import { accountDeviceCards } from './device-cards.js';
+export function createAccountView({ api, session, esc, external, onSources, openConnection, renderDeviceCards }) {
   const $ = s => document.querySelector(s);
   let report, snapshot, active = false, generation = 0;
   const unknown = v => v === null || v === undefined || v === '' ? 'Not returned' : String(v);
@@ -17,14 +18,12 @@ export function createAccountView({ api, session, esc, external, onSources, open
     $('#account-local-host').textContent = `Dashboard server: ${viewer?.serverHost || 'Unknown'}. Collect server host inspects that machine, not a remote browser.`;
     $('#account-collect').disabled = !viewer?.localCollectionSupported;
     $('#account-identity').innerHTML = report ? box('Microsoft identity signed into this dashboard', table(rows([['Account', report.identity.upn], ['Display name', report.identity.name], ['Object ID', report.identity.id], ['Tenant', report.identity.tenant], ['User type', report.identity.userType], ['Evidence', report.mode === 'demo' ? 'Fictional demo data' : 'Microsoft Graph /me, delegated session']])) + `<p class="account-note">${report.notes.map(esc).join(' ')}</p>`) : box('Microsoft identity', '<p>Nothing collected yet. Choose Check my account above to read your own account with your signed-in permissions.</p>');
-    const out = { access: '', device: '', signins: '' };
+    const out = { access: '', signins: '' };
     if (report) {
       const s = report.sections;
       if (s.licenses) out.access += box('Licenses & enabled services', s.licenses.length ? s.licenses.map(l => `<details class="license-sku"><summary><strong>${esc(l.sku)}</strong> <span class="muted">${l.plans.length} services</span></summary>${table('<thead><tr><th>Service</th><th>Provisioning status</th></tr></thead><tbody>' + l.plans.map(p => `<tr><td>${esc(p.name)}${p.appliesTo === 'Company' ? ' (tenant service)' : ''}</td><td>${esc(p.status)}</td></tr>`).join('') + '</tbody>')}</details>`).join('') : '<p>No license details returned by this successful query.</p>');
       if (s.groups || s.roles) out.access += box('Group memberships and Role assignments', '<div id="my-groups"></div>');
       if (s.authentication) out.access += box('Registered authentication methods', table(s.authentication.map(m => `<tr><td>${esc(m.type)}</td><td>${esc(m.name || 'Name not returned')}</td><td>${esc(m.model)}<small>${esc(m.aaguid)}</small>${m.aaguid ? external('https://github.com/passkeydeveloper/passkey-authenticator-aaguids', 'AAGUID reference lookup') : ''}</td></tr>`).join('')) + '<p>AAGUID reference is community naming information. This view does not automatically verify attestation or compare the live repository.</p>');
-      if (s.devices) out.device += box('Entra devices registered to this account', '<p class="account-note device-explain">From Microsoft Graph /me/registeredDevices: devices where you are the registered user. Not included: devices you only own, devices joined by Autopilot or a device enrollment manager (DEM) account, and hybrid joined devices with no registered user. Up to 10 result pages are read.</p>' + deviceTable(s.devices, false, s.intune));
-      if (s.intune) out.device += box('Intune-managed devices associated with this account', '<p class="account-note device-explain">From Microsoft Graph /me/managedDevices: devices where you are the Intune primary user. Not included: shared or userless devices, and devices whose primary user is someone else. Up to 10 result pages are read.</p>' + deviceTable(s.intune, true));
       if (s.conditionalAccess) out.access += box('Conditional Access policies that apply to me', `<p>Evaluated by Microsoft (What If) for SharePoint, Exchange and Azure management. Device platform, location and device state are not supplied, so results can be incomplete. Event enforcement still requires sign-in evidence.</p>${table(s.conditionalAccess.map(p => `<tr><td>${external('https://entra.microsoft.com/#view/Microsoft_AAD_ConditionalAccess/PolicyBlade/policyId/' + encodeURIComponent(p.id), p.name)}</td><td>${esc(p.state)}</td><td>${esc(p.targeting)}${p.groupsComplete ? '' : ' · Group evidence incomplete'}</td></tr>`).join(''))}`);
       if (s.signins) out.signins += box('Authentication & event-time policy evidence', `<p>${esc(report.range.from)} → ${esc(report.range.to)} UTC. Missing authentication details are not proof that a method was unused.</p>${table(s.signins.map(e => `<tr><td>${esc(e.time)}</td><td>${esc(e.app)}<small>Code ${esc(unknown(e.code))}</small></td><td>${e.methods.map(m => `${esc(m.method)}: ${m.succeeded === true ? 'Succeeded' : m.succeeded === false ? 'Not completed' : 'Not returned'} · ${esc(m.detail)}`).join('<br>') || 'Authentication steps not returned'}<small>${esc(e.reason)}</small></td><td>${e.policiesReturned ? e.policies.map(p => `${esc(p.name)}: ${esc(p.result)}`).join('<br>') || 'No evaluations returned' : 'Policy results not returned'}</td></tr>`).join(''))}`);
     }
@@ -33,7 +32,7 @@ export function createAccountView({ api, session, esc, external, onSources, open
     const elevate = box('Elevate (PIM)', `<p>Activate or deactivate your eligible Entra roles, PIM groups and Azure roles on MY ACCOUNT &gt; My PIM, without leaving Entity 360. The Microsoft PIM pages open in a new tab.</p><div class="card-actions"><button type="button" class="btn" data-go="my-pim">Open My PIM</button> ${PIM_ACTIVATION_LINKS.map(([label, url]) => external(url, label)).join(' ')}</div>`);
     $('#my-access').innerHTML = elevate + (out.access || box('My access', `<p>${esc(why)}</p>`));
     renderGroups();
-    $('#account-cloud').innerHTML = out.device || box('My devices in Entra and Intune', `<p>${esc(why)}</p>`);
+    renderMyDevices(why);
     $('#my-signins').innerHTML = out.signins || box('My sign-ins', `<p>${esc(report?.sections?.signins ? 'No sign-ins in the selected timeframe.' : why)}</p>`);
     const s2 = report?.sections || {};
     const card = (title, value, note, go, label) => `<section class="panel summary-card"><h3>${esc(title)}</h3><div class="summary-value">${esc(value)}</div><p>${esc(note)}</p><button class="btn" data-go="${go}">${esc(label)}</button></section>`;
@@ -64,15 +63,19 @@ export function createAccountView({ api, session, esc, external, onSources, open
     wireMultiSelects(root, groupState.fx, () => { groupState.page = 0; renderGroups(); });
     wirePager(root, 'my-groups', groupState, renderGroups);
   }
-  // Entra devices: Open (their own Entra device page) plus Open in Intune when the device is managed and its Intune record is readable.
-  function deviceLinks(d, managed, intune) {
-    if (managed) { const i = intuneDeviceLink(d.id); return i ? external(i, 'Open in Intune') : 'Intune ID not returned'; }
-    const entra = entraDeviceLink(d), m = intuneMatch(d, intune), i = m && intuneDeviceLink(m.id);
-    return `${entra ? external(entra, 'Open') : 'Object ID not returned'}${i ? ` · ${external(i, 'Open in Intune')}` : d.managed ? ' · Managed (Intune record not readable)' : ''}`;
-  }
-  function deviceTable(devices, managed, intune = []) {
-    if (!devices.length) return '<p>No devices returned by this successful query. This does not establish the browser device is unregistered.</p>';
-    return table('<thead><tr><th>Device</th><th>Identity / OS</th><th>State</th></tr></thead><tbody>' + devices.map(d => `<tr><td>${esc(d.name)}<small>${deviceLinks(d, managed, intune)}</small></td><td>${esc(d.deviceId || 'Device ID not returned')}<small>${esc(d.os)} ${esc(d.version)}</small>${managed ? '' : `<small>Join type: ${esc(joinTypeLabel(d.trust))}</small>`}</td><td>${managed ? `${esc(d.compliance)} · ${esc(d.agent)}<small>Last sync: ${esc(d.lastSync)}</small>` : `${esc(d.trust || 'Trust type not returned')}<small>Managed: ${esc(unknown(d.managed))} · Compliant: ${esc(unknown(d.compliant))}</small>`}</td></tr>`).join('') + '</tbody>');
+  // My device: the same device cards as INVESTIGATE > Devices (one card per device, Intune and Entra matched on device ID).
+  const myDeviceStates = {};
+  function renderMyDevices(why) {
+    const root = $('#account-cloud'), s = report?.sections || {};
+    if (!s.devices && !s.intune) { root.innerHTML = box('My devices in Entra and Intune', `<p>${esc(why)}</p>`); return; }
+    const missing = [!s.intune && 'Intune (/me/managedDevices)', !s.devices && 'Entra (/me/registeredDevices and /me/ownedDevices)'].filter(Boolean);
+    const note = `<p class="account-note device-explain">These are the devices tied to your account: Intune managed devices where you are the primary user (Microsoft Graph /me/managedDevices), plus Entra devices you registered or own (/me/registeredDevices and /me/ownedDevices), including ones not enrolled in Intune. A device in both is one card, matched on its Entra device ID. Not included: shared or userless devices, devices whose primary user is someone else, devices joined by Autopilot or a device enrollment manager (DEM) account, and hybrid joined devices with no registered user. Up to 10 result pages are read.${missing.length ? ` Not returned: ${esc(missing.join(', '))}.` : ''}</p>`;
+    const cards = accountDeviceCards(s);
+    root.innerHTML = box('My devices in Entra and Intune', `${note}<div id="my-device-cards" class="device-grid"></div>`);
+    const grid = root.querySelector('#my-device-cards');
+    if (!cards.length) { grid.innerHTML = '<p>No devices returned by this successful query. This does not establish the browser device is unregistered.</p>'; return; }
+    const draw = () => renderDeviceCards(grid, cards, myDeviceStates, draw);
+    draw();
   }
   function renderSnapshot() {
     $('#account-clear-local').disabled = !snapshot;
@@ -98,7 +101,7 @@ export function createAccountView({ api, session, esc, external, onSources, open
   async function run() {
     const current = ++generation;
     $('#account-run').disabled = true; status('Reading the signed-in account’s authorized evidence…');
-    try { const r = await api('/api/account/report?hours=' + encodeURIComponent($('#account-hours').value)); if (current !== generation) return; report = r; render(); status(r.partial ? partialMessage(r) : (r.unavailable || []).length ? `Account evidence collected. Not available: ${r.unavailable.map(u => `${u.source} (${u.reason})`).join('; ')}.` : 'Account evidence collected.'); }
+    try { const r = await api('/api/account/report?hours=' + encodeURIComponent($('#account-hours').value)); if (current !== generation) return; report = r; for (const k in myDeviceStates) delete myDeviceStates[k]; render(); status(r.partial ? partialMessage(r) : (r.unavailable || []).length ? `Account evidence collected. Not available: ${r.unavailable.map(u => `${u.source} (${u.reason})`).join('; ')}.` : 'Account evidence collected.'); }
     catch(e) { if (current === generation) status(e.message); }
     finally { if (current === generation) $('#account-run').disabled = false; }
   }
@@ -121,5 +124,5 @@ export function createAccountView({ api, session, esc, external, onSources, open
     const blob = new Blob([JSON.stringify({ cloud: report || null, local: snapshot || null }, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'Entity360-account-device.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
-  return { run, reset() { generation++; report = null; snapshot = null; $('#account-run').disabled = false; status(''); render(); }, setActive(value) { active = value; if (active) render(); } };
+  return { run, reset() { generation++; report = null; for (const k in myDeviceStates) delete myDeviceStates[k]; snapshot = null; $('#account-run').disabled = false; status(''); render(); }, setActive(value) { active = value; if (active) render(); } };
 }

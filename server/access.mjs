@@ -103,8 +103,8 @@ export function roleAssignmentQuery(principalIds) {
 | where type =~ 'microsoft.authorization/roleassignments'
 | extend principalId = tolower(tostring(properties.principalId)), roleGuid = tolower(extract(@'roleDefinitions/([^/]+)$', 1, tostring(properties.roleDefinitionId))), scope = tostring(properties.scope), condition = tostring(properties.condition), createdOn = tostring(properties.createdOn)
 | where principalId in (${ids.map(v => `'${v}'`).join(', ')})
-| join kind=leftouter (authorizationresources | where type =~ 'microsoft.authorization/roledefinitions' | extend roleGuid = tolower(name), roleName = tostring(properties.roleName) | summarize roleName = any(roleName) by roleGuid) on roleGuid
-| project id, principalId, roleGuid, roleName, scope, condition, createdOn, subscriptionId
+| join kind=leftouter (authorizationresources | where type =~ 'microsoft.authorization/roledefinitions' | extend roleGuid = tolower(name), roleName = tostring(properties.roleName), roleActions = tostring(properties.permissions) | summarize roleName = any(roleName), roleActions = any(roleActions) by roleGuid) on roleGuid
+| project id, principalId, roleGuid, roleName, roleActions, scope, condition, createdOn, subscriptionId
 | order by scope asc`;
 }
 export const SUBSCRIPTIONS_QUERY = "resourcecontainers | where type =~ 'microsoft.resources/subscriptions' | project subscriptionId, name | order by name asc";

@@ -1,4 +1,4 @@
-// Every table body alternates two row shades (Aaron, 2026-11-23: "Everywhere there is a table in e360 do this").
+// Every table body alternates two row shades (owner, 2026-11-23: "Everywhere there is a table in e360 do this").
 // One shared rule in 360-base.css covers every table; both shades must differ from the page and panel in light and dark.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

@@ -196,7 +196,7 @@ test('browser: Check my roles again on the denial opens the page once Entra issu
   await page.waitForTimeout(FORCED_RECHECK_MS + 200);
   await page.click('#denied-panel [data-denied-recheck]');
   await page.waitForFunction(() => document.querySelector('#denied-panel').hidden && !document.querySelector('#billing-panel').hidden, null, { timeout: 10000 });
-  await page.click('#navigation [data-view="authz"]');
+  await page.click('#navigation [data-view="events"]'); await page.click('#events-tab-authz');
   await page.waitForFunction(() => /Durable audit trail: not configured/.test(document.querySelector('#authz-durable')?.textContent || ''), null, { timeout: 10000 });
   assert.match(await page.textContent('#authz-panel'), /role re-check|roles re-checked/i);
   assert.deepEqual(errors, []);

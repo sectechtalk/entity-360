@@ -75,9 +75,9 @@ test('PIM settings show rules for roles in use; PIM Azure reads ARM', async () =
   const d = await loadPage(fakeApi({ roleDefinitions: [{ id: 'r1', displayName: 'Global Administrator' }], roleEligibilitySchedules: [{ roleDefinitionId: 'r1' }],
     roleManagementPolicyAssignments: [{ roleDefinitionId: 'r1', policy: { rules: [{ id: 'Expiration_EndUser_Assignment', maximumDuration: 'PT8H' }, { id: 'Enablement_EndUser_Assignment', enabledRules: ['MultiFactorAuthentication', 'Justification'] }, { id: 'Approval_EndUser_Assignment', setting: { isApprovalRequired: false } }] } }, { roleDefinitionId: 'unused', policy: {} }] }), 'g-pim');
   assert.deepEqual(d.tables[0].rows, [['Global Administrator', 'PT8H', 'Yes', 'Yes', 'No', 'No', 'Not returned']]);
-  const api = fakeApi({ '/subscriptions?': { value: [{ subscriptionId: 's1', displayName: 'Sub' }] }, roleEligibilityScheduleInstances: { value: [{ properties: { principalId: 'p', expandedProperties: { principal: { displayName: 'Aaron', type: 'User' }, roleDefinition: { displayName: 'Owner' }, scope: { displayName: 'Sub' } } } }] } });
+  const api = fakeApi({ '/subscriptions?': { value: [{ subscriptionId: 's1', displayName: 'Sub' }] }, roleEligibilityScheduleInstances: { value: [{ properties: { principalId: 'p', expandedProperties: { principal: { displayName: 'Megan', type: 'User' }, roleDefinition: { displayName: 'Owner' }, scope: { displayName: 'Sub' } } } }] } });
   const z = await loadPage(api, 'g-pim-azure', { azure: true });
-  assert.deepEqual(z.tables[0].rows[0].slice(0, 5), ['Aaron', 'User', 'Owner', 'Sub', 'Eligible']);
+  assert.deepEqual(z.tables[0].rows[0].slice(0, 5), ['Megan', 'User', 'Owner', 'Sub', 'Eligible']);
 });
 
 test('app registrations flag expired and soon-expiring credentials', async () => {

@@ -17,3 +17,4 @@ playwright-report/
 *.pre-*
 Entity360-*.json
 *.mhtml.bak
+.cs360-out/

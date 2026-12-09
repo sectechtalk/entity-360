@@ -10,7 +10,7 @@ import { freePort } from './free-port.mjs';
 const css = readFileSync(new URL('../public/styles.css', import.meta.url), 'utf8');
 
 test('role to group map is one client constant covering PIM-for-Groups roles', () => {
-  assert.deepEqual(ROLE_GROUPS, { 'E360.Reader': 'sg-e360-reader', 'E360.Billing': 'sg-e360-billing', 'E360.Admin': 'sg-e360-admin' });
+  assert.deepEqual(ROLE_GROUPS, { 'E360.Reader': 'sg-e360-reader', 'E360.Intune': 'sg-e360-intune', 'E360.Billing': 'sg-e360-billing', 'E360.Admin': 'sg-e360-admin' });
   assert.match(PIM_GROUPS_URL, /\/#view\/Microsoft_Azure_PIMCommon\/ActivationMenuBlade\/~\/aadgroup$/);
 });
 
@@ -74,7 +74,7 @@ test('authz time is compact UTC on one line, header actions hidden on authz', ()
   assert.equal(fmtUtc(undefined), '');
   assert.match(css, /td\.authz-time\{[^}]*white-space:nowrap/);
   assert.match(css, /td\.authz-time\{[^}]*min-width/);
-  assert.match(css, /#main\.view-authz \.heading-actions[^{]*\{display:none\}/);
+  assert.match(css, /#main\.events-authz \.heading-actions[^{]*\{display:none\}/);
   assert.match(css, /\.nav-item\.nav-locked/);
 });
 
@@ -85,19 +85,22 @@ test('browser: locked nav, friendly denial on lock and on 403, authz polish', as
   let browser; try { browser = await chromium.launch({ channel: 'msedge' }); } catch { try { browser = await chromium.launch(); } catch { t.skip('no browser available'); return; } }
   const { createApp } = await import('../server/index.mjs');
   let authRequest, roles = ['E360.Reader'];
-  const account = { homeAccountId: `u.${TENANT}`, localAccountId: '33333333-3333-3333-3333-333333333333', tenantId: TENANT, username: 'aaron@example.test', name: 'Aaron' };
+  const account = { homeAccountId: `u.${TENANT}`, localAccountId: '33333333-3333-3333-3333-333333333333', tenantId: TENANT, username: 'megan@example.test', name: 'Megan' };
   const mock = { getAuthCodeUrl: async o => { authRequest = o; return `http://127.0.0.1:${PORT}/auth/callback?code=${'c'.repeat(20)}&state=${o.state}`; },
     acquireTokenByCode: async () => ({ account, idTokenClaims: { nonce: authRequest.nonce, roles }, accessToken: 'x' }),
     getTokenCache: () => ({ serialize: () => '{}', deserialize() {} }), acquireTokenSilent: async () => ({ accessToken: 'x', account }) };
   const server = createApp({ port: PORT, confidential: true, enforceRoles: true, demoMode: false, createConfidential: () => mock, certificate: () => ({ thumbprint: 'A'.repeat(40), privateKey: 'test' }),
-    apiFetcher: async () => new Response(JSON.stringify({ value: [], id: account.localAccountId, displayName: 'Aaron', userPrincipalName: account.username, accountEnabled: true }), { status: 200, headers: { 'content-type': 'application/json' } }) }).listen(PORT, '127.0.0.1');
+    apiFetcher: async () => new Response(JSON.stringify({ value: [], id: account.localAccountId, displayName: 'Megan', userPrincipalName: account.username, accountEnabled: true }), { status: 200, headers: { 'content-type': 'application/json' } }) }).listen(PORT, '127.0.0.1');
   await new Promise(r => server.once('listening', r));
   const open = async () => { const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } }); await openRail(ctx); await ctx.addInitScript(() => { window.__e360SectionsOpen = true; }); const page = await ctx.newPage(); const errors = []; page.on('pageerror', e => errors.push(e.message)); await page.goto(`http://127.0.0.1:${PORT}/`); await page.waitForFunction(() => document.querySelector('#mode-badge')?.textContent.includes('LIVE'), null, { timeout: 15000 }); return { ctx, page, errors }; };
   try {
-    // Reader only: Billing and Sign-ins are locked but clickable; Authorization log stays hidden.
+    // Reader only: Billing and Sign-ins are locked but clickable; the Authorization log tab of Logs and Events stays hidden.
     roles = ['E360.Reader'];
     { const { ctx, page, errors } = await open();
-      assert.equal(await page.isHidden('#navigation [data-view="authz"]'), true);
+      await page.click('#navigation [data-view="events"]');
+      assert.equal(await page.isHidden('#events-tab-authz'), true);
+      assert.equal(await page.isHidden('#authz-panel'), true);
+      assert.equal(await page.getAttribute('#events-tabs .tab[aria-selected="true"]', 'data-tab'), 'audit');
       assert.match(await page.getAttribute('#navigation [data-view="billing"]', 'class'), /nav-locked/);
       assert.doesNotMatch(await page.getAttribute('#navigation [data-view="portals"]', 'class'), /nav-locked/);
       await page.click('#navigation [data-view="billing"]');
@@ -107,8 +110,9 @@ test('browser: locked nav, friendly denial on lock and on 403, authz polish', as
       assert.equal(await page.getAttribute('#denied-panel a.btn', 'href'), PIM_GROUPS_URL);
       assert.equal(await page.isHidden('#billing-panel'), true);
       assert.equal(await page.isHidden('.heading-actions'), true);
-      await page.click('#navigation [data-view="signins"]');
+      await page.click('#navigation [data-view="events"]'); await page.click('#events-tabs .tab[data-tab="signins"]');
       assert.match(await page.textContent('#denied-panel'), /Ask your administrator/);
+      assert.equal(await page.isVisible('#events-tabs'), true, 'the tab strip stays so another tab is one click away');
       await page.click('#navigation [data-view="portals"]');
       assert.equal(await page.isHidden('#denied-panel'), true);
       assert.equal(await page.isVisible('#portals-panel'), true);
@@ -132,8 +136,8 @@ test('browser: locked nav, friendly denial on lock and on 403, authz polish', as
     { const { ctx, page } = await open();
       let deny = false;
       await page.route('**/api/authz/log', route => deny ? route.fulfill({ status: 403, contentType: 'application/json', body: JSON.stringify({ error: 'Your Entity 360 roles do not include this feature.', requiredRole: 'E360.Admin' }) })
-        : route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ enforced: true, rows: [{ time: '2026-10-30T04:59:21.123Z', user: 'aaron@example.test', path: '/api/billing', role: 'E360.Billing', outcome: 'denied' }] }) }));
-      await page.click('#navigation [data-view="authz"]');
+        : route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ enforced: true, rows: [{ time: '2026-10-30T04:59:21.123Z', user: 'megan@example.test', path: '/api/billing', role: 'E360.Billing', outcome: 'denied' }] }) }));
+      await page.click('#navigation [data-view="events"]'); await page.click('#events-tab-authz');
       await page.waitForSelector('#authz-panel td.authz-time');
       assert.equal(await page.textContent('#authz-panel td.authz-time'), '2026-10-30 04:59:21Z');
       assert.equal(await page.$eval('#authz-panel td.authz-time', el => getComputedStyle(el).whiteSpace), 'nowrap');
@@ -142,11 +146,23 @@ test('browser: locked nav, friendly denial on lock and on 403, authz polish', as
       await page.click('#navigation [data-view="portals"]');
       assert.equal(await page.isVisible('#header-export'), true);
       deny = true;
-      await page.click('#navigation [data-view="authz"]');
-      await page.click('#authz-refresh').catch(() => {});
+      // Logs and Events reopens on the Authorization log tab, whose reload now gets the 403.
+      await page.click('#navigation [data-view="events"]');
+      await page.click('#authz-refresh', { timeout: 2000 }).catch(() => {});
       await page.waitForSelector('#denied-panel:not([hidden]) .denied-card', { timeout: 10000 });
       const text = await page.textContent('#denied-panel');
       assert.match(text, /E360\.Admin/); assert.match(text, /sg-e360-admin/);
       await ctx.close(); }
   } finally { await browser.close(); server.close(); }
+});
+test('a background role re-check that changes roles reaches the open page without a reload', async () => {
+  const { readFileSync } = await import('node:fs');
+  const idx = readFileSync(new URL('../server/index.mjs', import.meta.url), 'utf8');
+  const app = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(idx, /if \(r\.status === 'changed'\) res\.setHeader\('X-E360-Roles-Changed', '1'\)/);
+  assert.match(app, /response\.headers\?\.get\?\.\('X-E360-Roles-Changed'\)\) rolesChanged\(\)/);
+  assert.match(app, /state\.session = s; deniedRoles\.clear\(\); sessionUI\(\); applyView\(\)/);
+  assert.match(app, /deniedRoleFor\(state\.view\)\) fetch\('\/api\/session'\)/, 'polls only while a denial is showing');
+  // E360.Intune now points at its PIM group, so the card says to activate sg-e360-intune.
+  assert.match(deniedHtml('E360.Intune'), /sg-e360-intune/);
 });

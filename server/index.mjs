@@ -15,6 +15,7 @@ import { remediationResults, scriptIdFrom } from './remediation-results.mjs';
 import { RunAudit, requestRun, RUN_SCOPE } from './remediation-runs.mjs';
 import { decide, DecisionLog, durableDecision, rolesFromClaims, newPending, checkCallback, APP_ROLES } from './authflow.mjs';
 import { AuditTrail, auditStoreFromEnv } from './audit-trail.mjs';
+import { feedbackConfig, fileTicket } from './feedback.mjs';
 import { ROLE_RECHECK_MS, recheckDue, recheckRoles, rolesUnconfirmed, markChecked } from './role-recheck.mjs';
 import { createKeyVaultAssertion } from './keyvault-assertion.mjs';
 import { connectionPlan, connectionKey } from './connections.mjs';
@@ -29,12 +30,14 @@ import { deviceDetails, demoDeviceDetails, searchDemoDevices } from './devices.m
 import { LAB_SIGNIN_USERS, lookupOptions, signInLookup, demoSignInLookup } from './signins.mjs';
 import { hostingLinks, hostingIngress } from './hosting.mjs';
 import { tabTable, whatIf, B3_DEFERRED } from './bucket3.mjs';
+import { exchangeAccess, EXCHANGE_RESOURCE, COMPLIANCE_RESOURCE } from './exchange-access.mjs';
 import { breakGlass, workspaces, runSavedQuery, B4_DEFERRED } from './bucket4.mjs';
 import { findingsOverview } from './findings.mjs';
 import { incidentQueue, demoQueueApi } from './incidents.mjs';
 import { collectPosture, evaluatePosture, parsePosture, demoPostureRaw, demoHistory, addToHistory, historyFor, createHistoryStore, postureDocument } from './ad-posture.mjs';
 import { loadPage as loadTenantPage } from './bucket5.mjs';
 import { pimTable, pimPolicy, pimRequest } from './pim.mjs';
+import { elevationOrigins, elevationEnabled, isLoopback, isSelfRef, resolveUser, eligible as elevationEligible, active as elevationActive, approvals as elevationApprovals, powershell as elevationPowershell, elevateRequest } from './elevation.mjs';
 import { accessReport, searchScope, auditRecord } from './access-report.mjs';
 import { gatherEntity, buildDocument, demoGather, demoDeviceGather, reportFileName, REPORT_TYPES } from './entity-report.mjs';
 import { renderPdf } from './pdf.mjs';
@@ -114,22 +117,31 @@ export function createApp({ port = Number(process.env.PORT || 3600), createMsal 
   const allowedOrigins = [`http://localhost:${port}`, `http://127.0.0.1:${port}`, ...(publicUrl ? [publicUrl.origin] : [])];
   const redirectUri = process.env.ENTRA_REDIRECT_URI || (publicUrl ? `${publicUrl.origin}/auth/callback` : `http://localhost:${port}/auth/callback`);
   const secureCookie = Boolean(publicUrl);
+  // Elevation API (server/elevation.mjs): local only. Other apps on this PC (ex360) may read it from their own origin.
+  const elevationOn = elevationEnabled({ hosted, publicUrl }), elevationCallers = elevationOn ? elevationOrigins() : [];
+  const elevationRead = req => elevationOn && req.method === 'GET' && (req.path === '/api/elevation' || req.path.startsWith('/api/elevation/'));
+  // Only a safe local return path after sign-in: the /elevate page that ex360 opens.
+  const safeReturn = v => (typeof v === 'string' && /^\/elevate(\?[^\s\\]*)?$/.test(v) && !v.startsWith('//') ? v.slice(0, 2000) : null);
   // Hosted (HTTPS): the session cookie uses the __Host- prefix, so the browser accepts it only with Secure, Path=/ and no
   // Domain, and no other site or subdomain can set or overwrite it. Locally over http the prefix is impossible, so the plain name stays.
   const SESSION_COOKIE = secureCookie ? '__Host-entity360' : 'entity360';
   const HINT_COOKIE = secureCookie ? '__Secure-entity360hint' : 'entity360hint';
   const readCookie = (req, name) => (req.headers.cookie || '').split(';').map(c => c.trim()).find(c => c.startsWith(`${name}=`))?.slice(name.length + 1);
   app.disable('x-powered-by');
+  // Feature requests: the ticket form is a module served by r360 (R360_URL), so that one origin may supply scripts.
+  const scriptSrc = ["'self'", feedbackConfig().url].filter(Boolean).join(' ');
   if (publicUrl) app.set('trust proxy', 1);
   app.use((req, res, next) => {
     if (!allowedHosts.includes(req.headers.host)) return res.status(403).json({ error: 'This app accepts local requests only.' });
     if (publicUrl) res.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
-    res.set({ 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY', 'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src https://login.microsoftonline.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'" });
+    res.set({ 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY', 'Content-Security-Policy': `default-src 'self'; script-src ${scriptSrc}; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src https://login.microsoftonline.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'` });
     res.set('Content-Security-Policy-Report-Only', REPORT_ONLY_POLICY);
     if (req.path.startsWith('/api/')) {
       res.set('Cache-Control', 'no-store');
       if (req.headers['sec-fetch-site'] === 'cross-site') return res.status(403).json({ error: 'Cross-site requests are not allowed.' });
-      if (req.headers.origin && !allowedOrigins.includes(req.headers.origin)) return res.status(403).json({ error: 'Invalid request origin.' });
+      const caller = req.headers.origin && elevationRead(req) && elevationCallers.includes(req.headers.origin);
+      if (req.headers.origin && !allowedOrigins.includes(req.headers.origin) && !caller) return res.status(403).json({ error: 'Invalid request origin.' });
+      if (caller) res.set({ 'Access-Control-Allow-Origin': req.headers.origin, 'Access-Control-Allow-Credentials': 'true', Vary: 'Origin' });
     }
     next();
   });
@@ -196,6 +208,8 @@ export function createApp({ port = Number(process.env.PORT || 3600), createMsal 
     const wasUnconfirmed = rolesUnconfirmed(s);
     const r = await recheckRoles(s, { scopes: scopesFor('graph', s), tenantId: s.tenantId || tenantId, clientId, now });
     const who = { user: s.account?.username, tenant: s.tenantId, source: 'role-check', path: '/api' + req.path };
+    // Tells the browser its copy of the roles is stale, so locked pages open (or close) without a reload.
+    if (r.status === 'changed') res.setHeader('X-E360-Roles-Changed', '1');
     if (!r.joined && r.status === 'changed') {
       const what = [r.removed.length && `removed ${r.removed.join(', ')}`, r.added.length && `added ${r.added.join(', ')}`].filter(Boolean).join('; ');
       logDecision({ ...who, outcome: r.removed.length ? 'denied' : 'allowed', reason: `roles re-checked with Entra: ${what}; now ${r.roles.join(', ') || 'none'}`, needed: [...r.removed, ...r.added].join(', ') });
@@ -289,6 +303,22 @@ export function createApp({ port = Number(process.env.PORT || 3600), createMsal 
   });
   // "Check my roles again" (after a PIM for Groups activation): the re-check middleware above has already run, forced.
   app.post('/api/session/recheck', (req, res) => res.json(publicSession(req.session)));
+  // NEW HIRE > Feature requests (server/feedback.mjs): session only, no app role, no PIM. Files an r360 ticket with the
+  // person's own token for r360's API; every failure (r360 down, not set up) comes back as a result the page shows.
+  app.get('/api/feedback/status', (req, res) => { const c = feedbackConfig(); res.json({ configured: c.configured, r360Url: c.url, r360Requests: c.r360Requests }); });
+  app.post('/api/feedback/tickets', async (req, res) => {
+    const s = req.session;
+    const getToken = async scope => {
+      if (!s.msal || !s.account) throw new Error('this sign-in type has no Microsoft token');
+      const t = await s.msal.acquireTokenSilent({ account: s.account, scopes: [scope] });
+      if (!t?.accessToken) throw new Error('no token returned');
+      return t.accessToken;
+    };
+    const r = await fileTicket(req.body, { getToken });
+    Promise.resolve().then(() => audit.record({ type: 'feedback', user: s.account?.username || null, tenant: s.tenantId || null, outcome: r.status, changeNumber: r.changeNumber || null, kind: String(req.body?.kind || '').slice(0, 10) })).catch(() => {});
+    // Always 200: the result's status says what happened, and the page keeps the person's text unless it was filed.
+    res.json(r);
+  });
   app.post('/api/demo', (req, res) => {
     if (!demoMode) throw fail('Demo mode is off. Set DEMO_MODE=true to use it locally.', 404);
     if (!Object.hasOwn(profiles, req.body.profile || 'analyst')) throw fail('Unknown demo profile.');
@@ -309,6 +339,7 @@ export function createApp({ port = Number(process.env.PORT || 3600), createMsal 
     if (resumeHint && !/^[^\s@;,]+@[^\s@;,]+$/.test(resumeHint)) resumeHint = null;
     const pkce = await new CryptoProvider().generatePkceCodes();
     s.pending = newPending(pkce);
+    s.returnTo = safeReturn(req.query.return);
     // Hosted demo: any work or school tenant signs in through /organizations; the tenant comes from the token.
     const cca = createConfidential({ auth: { clientId, authority: `https://login.microsoftonline.com/${hosted ? 'organizations' : tenantId}`, ...credential() }, system: { loggerOptions: { loggerCallback: () => {}, piiLoggingEnabled: false } } });
     s.pendingClient = cca;
@@ -368,7 +399,8 @@ export function createApp({ port = Number(process.env.PORT || 3600), createMsal 
       await silentResource(s, 'azure');
       await silentResource(s, 'logs');
       logDecision({ user: result.account.username, tenant: signedTenant, path: '/auth/callback', outcome: 'allowed', reason: `azure ${s.resources.has('azure') ? 'connected silently' : 'needs consent'}; signed in; app roles: ${roles.join(', ') || 'none'}; sign-in methods (amr): ${[].concat(result.idTokenClaims?.amr || []).join(', ') || 'not in token'}` });
-      res.redirect('/');
+      const back = safeReturn(s.returnTo); s.returnTo = null;
+      res.redirect(back || '/');
     } catch (e) {
       // Keep Entra's own codes (AADSTSnnnnn, MSAL errorCode/subError) so a Conditional Access refusal can be told apart from a certificate problem.
       const detail = [e.errorCode, e.subError, /AADSTS\d+/.exec(String(e.errorMessage || e.message || ''))?.[0]].filter(Boolean).join(' / ');
@@ -469,6 +501,20 @@ export function createApp({ port = Number(process.env.PORT || 3600), createMsal 
   // Single-entity PDF report: everything Entity 360 can read about one user, app, managed identity or device, read at request
   // time with the viewer's delegated token and returned as a PDF (nothing stored). /api/investigate prefix = E360.Reader.
   // One audit line per report: requester, entity type, the entity id unless it is a person (as for access reports), outcome.
+  // INVESTIGATE > Access > Exchange & Purview (E360.Reader via the /api/investigate prefix): Exchange Online role groups,
+  // mailbox permissions and Purview role groups, read on demand by PowerShell on this host with the viewer's own
+  // delegated Exchange and Purview tokens (Grant-E360ExchangeScopes.ps1). Nothing is stored.
+  app.get('/api/investigate/exchange', async (req, res) => {
+    const s = req.session;
+    if (s.mode !== 'live') throw fail('Exchange and Purview role groups need a live organizational connection.', 409);
+    const getToken = async kind => {
+      const token = await s.msal.acquireTokenSilent({ account: s.account, scopes: [`${kind === 'compliance' ? COMPLIANCE_RESOURCE : EXCHANGE_RESOURCE}/.default`] });
+      if (!token?.accessToken) throw fail('No token returned.', 403);
+      return token.accessToken;
+    };
+    if ((req.query.type || 'user') !== 'user') return res.json({ status: 'usersOnly', message: 'Exchange and Purview role groups and mailbox permissions apply to users only.', exchange: null, purview: null });
+    res.json(await exchangeAccess(liveApi(s), String(req.query.id || ''), { viewerUpn: s.account?.username || '', getToken }));
+  });
   app.get('/api/investigate/report.pdf', async (req, res) => {
     const s = req.session, type = String(req.query.type || ''), started = Date.now();
     if (s.mode === 'personal') throw fail('The entity report needs an organizational connection.', 409);
@@ -578,7 +624,15 @@ export function createApp({ port = Number(process.env.PORT || 3600), createMsal 
   // Bucket 5 tenant pages. Live organizational connections only.
   app.get('/api/tenant-page/:key', async (req, res) => {
     if (req.session.mode !== 'live') throw fail('This page needs a live organizational connection.', 409);
-    res.json(await loadTenantPage(liveApi(req.session), String(req.params.key), { azure: req.session.resources.has('azure'), beta: process.env.ENABLE_GRAPH_BETA === 'true' }));
+    const s = req.session;
+    // TENANT > Exchange role groups / members: Get-RoleGroup and Get-RoleGroupMember run on this host with the viewer's own
+    // delegated Exchange token (pages/exchange.mjs). Read-only; nothing is stored.
+    const exchange = { viewerUpn: s.account?.username || '', getToken: async () => {
+      const token = await s.msal.acquireTokenSilent({ account: s.account, scopes: [`${EXCHANGE_RESOURCE}/.default`] });
+      if (!token?.accessToken) throw fail('No token returned.', 403);
+      return token.accessToken;
+    } };
+    res.json(await loadTenantPage(liveApi(s), String(req.params.key), { azure: s.resources.has('azure'), beta: process.env.ENABLE_GRAPH_BETA === 'true', exchange }));
   });
   app.get('/api/logs/workspaces', async (req, res) => {
     if (req.session.mode !== 'live' || !req.session.resources.has('azure')) throw fail('Connect Azure to list Log Analytics workspaces.', 409);
@@ -615,15 +669,43 @@ export function createApp({ port = Number(process.env.PORT || 3600), createMsal 
   // One durable audit record per PIM request: who, what, for how long, and Microsoft's answer. The body is untrusted, so
   // only the validated request (r.request) is kept on success and raw values are clipped on failure.
   const clip = v => v == null ? null : (typeof v === 'string' ? v : JSON.stringify(v)).slice(0, 300);
-  app.post('/api/me/pim/request', async (req, res) => {
+  const pimRequestRoute = source => async (req, res) => {
     const s = req.session, api = pimApi(s), me = pimMe(s), requester = { upn: s.account?.username || null, objectId: me.id };
     if (req.body?.type === 'Azure role' && !s.resources.has('azure')) throw fail('Connect Azure to activate Azure roles.', 409);
     try {
       const r = await pimRequest(api, me, req.body), q = r.request || {};
-      audit.record({ type: 'pim-request', requester, kind: q.type ?? null, action: q.action ?? null, target: q.target ?? null, minutes: q.minutes ?? null, reason: clip(q.reason), requestId: r.id ?? null, status: r.status ?? null, outcome: 'ok' });
+      audit.record({ type: 'pim-request', source, requester, kind: q.type ?? null, action: q.action ?? null, target: q.target ?? null, minutes: q.minutes ?? null, reason: clip(q.reason), requestId: r.id ?? null, status: r.status ?? null, outcome: 'ok' });
       res.json(r);
-    } catch (e) { audit.record({ type: 'pim-request', requester, kind: clip(req.body?.type), action: clip(req.body?.action), target: clip(req.body?.target), outcome: 'failed', error: clip(e.message) }); throw e; }
-  });
+    } catch (e) { audit.record({ type: 'pim-request', source, requester, kind: clip(req.body?.type), action: clip(req.body?.action), target: clip(req.body?.target), outcome: 'failed', error: clip(e.message) }); throw e; }
+  };
+  app.post('/api/me/pim/request', pimRequestRoute('my-pim'));
+  // Elevation API (server/elevation.mjs). Reads use the viewer's own Entity 360 session (their delegated token); another
+  // app on this PC reads it from the browser with credentials. Another user's data needs E360.Reader, like INVESTIGATE > PIM.
+  const elevationGate = req => {
+    if (!elevationOn) throw fail('The elevation API is off (hosted mode or E360_ELEVATION_API=false).', 404);
+    if (!isLoopback(req.socket?.remoteAddress) && process.env.HOST !== '0.0.0.0') throw fail('The elevation API answers only on this PC.', 403);
+    const s = req.session, me = pimMe(s);
+    return { s, api: pimApi(s), viewer: { id: me.id, upn: s.account?.username || null, name: s.account?.name || null } };
+  };
+  const elevationWho = async (req, g) => {
+    // Another user: the role check comes first, so nobody without E360.Reader can even probe whether a user exists.
+    if (!isSelfRef(g.viewer, req.query.user)) {
+      const s = g.s, enforce = enforceRoles && s.authType === 'confidential' && !hosted;
+      const d = decide({ mode: 'live', path: '/api/investigate', roles: s.appRoles || [], enforce });
+      logDecision({ user: s.account?.username, tenant: s.tenantId, path: '/api/elevation' + req.path, outcome: d.allowed ? 'allowed' : 'denied', reason: `another user's elevation data: ${d.reason}`, needed: 'E360.Reader' });
+      if (!d.allowed) throw Object.assign(fail('Reading another user needs the E360.Reader role in Entity 360.', 403), { requiredRole: 'E360.Reader' });
+    }
+    return resolveUser(g.api, g.viewer, req.query.user);
+  };
+  const elevationBase = `http://localhost:${port}`;
+  app.get('/api/elevation', (req, res) => { elevationGate(req); res.json({ name: 'Entity 360 elevation API', version: 1, callers: elevationCallers, endpoints: ['GET /api/elevation/eligible?user=', 'GET /api/elevation/active?user=', 'GET /api/elevation/approvals', 'GET /api/elevation/powershell', 'Open /elevate?type=&name=&target= in a window to activate'], docs: `${elevationBase}/elevation-api.html` }); });
+  app.get('/api/elevation/eligible', async (req, res) => { const g = elevationGate(req), who = await elevationWho(req, g); res.json(await elevationEligible(g.api, who, { base: elevationBase, tenantId: g.s.tenantId || tenantId, azure: g.s.resources.has('azure') })); });
+  app.get('/api/elevation/active', async (req, res) => { const g = elevationGate(req), who = await elevationWho(req, g); res.json(await elevationActive(g.api, who, { tenantId: g.s.tenantId || tenantId, azure: g.s.resources.has('azure') })); });
+  app.get('/api/elevation/approvals', async (req, res) => { const g = elevationGate(req); res.json(await elevationApprovals(g.api, { tenantId: g.s.tenantId || tenantId })); });
+  app.get('/api/elevation/powershell', (req, res) => { elevationGate(req); res.json(elevationPowershell({ tenantId: req.session.tenantId || tenantId })); });
+  app.get('/api/elevation/request', (req, res) => { elevationGate(req); res.json(elevateRequest(req.query)); });
+  // Activation: Entity 360's own pages only (same origin + CSRF header, checked above). Always as the signed-in person.
+  app.post('/api/elevation/activate', (req, res, next) => { try { elevationGate(req); } catch (e) { return next(e); } if (req.body?.action !== 'activate') return next(fail('Only activate is accepted here.', 400)); return pimRequestRoute('elevate')(req, res).catch(next); });
   // GOVERNANCE > Access report: E360.Admin (ROUTE_ROLES). Read at run time with the viewer's delegated token; nothing stored.
   // One E360_AUDIT line per run: requester, scope kind, group or role id (never a user's id), row count, outcome.
   app.get('/api/access-report/search', async (req, res) => res.json({ results: await searchScope(pimApi(req.session), String(req.query.kind || ''), String(req.query.q || '')) }));
@@ -750,6 +832,8 @@ export function createApp({ port = Number(process.env.PORT || 3600), createMsal 
     if (hosted) return res.set('Cache-Control', 'no-cache').sendFile(path.join(root, 'public', 'hosted-welcome.html'));
     res.redirect('/auth/login');
   });
+  // The page another app on this PC opens to activate one row as the signed-in person (public/elevate.html).
+  app.get('/elevate', sessionMiddleware, (req, res, next) => { if (!elevationOn) return next(); res.set('Cache-Control', 'no-cache').sendFile(path.join(root, 'public', 'elevate.html')); });
   // no-cache: browsers revalidate (ETag) every load, so a new revision's HTML/JS/CSS is picked up immediately.
   app.use(express.static(path.join(root, 'public'), { setHeaders: (res, file) => { if (/\.(html|js|mjs|css)$/.test(file)) res.setHeader('Cache-Control', 'no-cache'); } }));
   app.use((error, req, res, next) => {

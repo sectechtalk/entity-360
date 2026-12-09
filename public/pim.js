@@ -4,6 +4,7 @@
 import { tipHtml } from './tip.js';
 import { ROLE_GROUPS } from './access-denied.js';
 import { PIM_ACTIVATION_LINKS } from './device-links.js';
+import { psForRow } from './elevation-ps.js';
 const activation = label => PIM_ACTIVATION_LINKS.find(([l]) => l === label)[1];
 // Activating a group that grants an Entity 360 app role only takes effect in a new token, so say so.
 export function groupNote(row) {
@@ -180,7 +181,13 @@ export function deactivateWait(row, now = Date.now()) { const t = Date.parse(row
 export function friendlyError(message) {
   return /ActiveDurationTooShort/i.test(String(message)) ? 'Microsoft allows a deactivation only after the assignment has been active for 5 minutes. Try again in a few minutes.' : String(message || 'The request failed.');
 }
-export function activateFormHtml(row, policy, { esc }) {
+// The same activation as PowerShell, collapsed under the form. It follows the reason and duration as they are typed.
+// The same activation as PowerShell. Hidden until "Show PowerShell" is chosen, so the form keeps its size (My PIM keeps
+// the reader's scroll when the form closes). It follows the reason and duration as they are typed.
+export function psBlockHtml(row, { esc, tenantId = null, minutes = 60, reason = '' }) {
+  return `<div class="ps-block" data-ps-block hidden><p class="muted">Paste into PowerShell 7 on this PC. It signs in as you, so Microsoft asks for your MFA and applies the same PIM policy. <a href="/elevation-api.html" target="_blank" rel="noopener">Every elevation step in PowerShell</a></p><pre class="ps-code"><code data-ps-code>${esc(psForRow(row, { tenantId, minutes, reason }))}</code></pre><div class="card-actions"><button type="button" class="btn" data-ps-copy>Copy PowerShell</button></div></div>`;
+}
+export function activateFormHtml(row, policy, { esc, tenantId = null }) {
   const opts = durationOptions(policy.maxMinutes), def = opts.includes(60) ? 60 : opts[0];
   const rules = [policy.approval ? 'needs approval' : '', policy.mfa ? 'needs MFA' : '', policy.ticket ? 'needs a ticket' : ''].filter(Boolean).join(', ');
   return `<form class="rem-run-form pim-form" data-pim-form><h3>Activate ${esc(row.name)}</h3><p class="muted">${esc(row.type)} \u00b7 ${esc(row.scopeLabel || row.scope || '')}. Maximum ${esc(durationLabel(policy.maxMinutes))}${rules ? `; ${esc(rules)}` : ''}.${policy.reason ? ` ${esc(policy.reason)}` : ''}</p>
@@ -188,7 +195,8 @@ export function activateFormHtml(row, policy, { esc }) {
 <label>Duration<select name="minutes">${opts.map(n => `<option value="${n}"${n === def ? ' selected' : ''}>${esc(durationLabel(n))}</option>`).join('')}</select></label>
 ${policy.ticket ? '<label>Ticket number<input name="ticketNumber" required maxlength="100" autocomplete="off"></label><label>Ticket system<input name="ticketSystem" maxlength="100" autocomplete="off"></label>' : ''}
 <p class="page-note" data-pim-form-status aria-live="polite"></p>
-<div class="card-actions"><button type="submit" class="btn" data-pim-confirm>Activate</button><button type="button" class="btn" data-pim-cancel>Cancel</button></div></form>`;
+<div class="card-actions"><button type="submit" class="btn" data-pim-confirm>Activate</button><button type="button" class="btn" data-pim-cancel>Cancel</button><button type="button" class="btn" data-ps-toggle aria-expanded="false">Run it in PowerShell instead</button></div>
+${psBlockHtml(row, { esc, tenantId, minutes: def })}</form>`;
 }
 // Busy look on one button: disabled, aria-busy (spinner from CSS) and a label saying what is happening.
 export function setBusy(btn, busy, label) {
@@ -196,7 +204,21 @@ export function setBusy(btn, busy, label) {
   if (busy) { if (btn.dataset.idleLabel === undefined) btn.dataset.idleLabel = btn.textContent; btn.disabled = true; btn.setAttribute('aria-busy', 'true'); if (label) btn.textContent = label; }
   else { btn.disabled = false; btn.removeAttribute('aria-busy'); if (btn.dataset.idleLabel !== undefined) { btn.textContent = btn.dataset.idleLabel; delete btn.dataset.idleLabel; } }
 }
-export function createPimView({ api, esc, emptyBox, root, self, entity = () => null }) {
+// Keeps a form's PowerShell block in step with its reason and duration, and wires its Copy button (busy, then Copied).
+export function wirePsBlock(form, row, { tenantId = null } = {}) {
+  const code = form.querySelector('[data-ps-code]'), v = n => form.elements[n]?.value?.trim() || '';
+  const update = () => { if (code) code.textContent = psForRow(row, { tenantId, minutes: Number(v('minutes')) || 60, reason: v('reason'), ticket: v('ticketNumber') ? { number: v('ticketNumber'), system: v('ticketSystem') } : null }); };
+  form.addEventListener('input', update); form.addEventListener('change', update);
+  const toggle = form.querySelector('[data-ps-toggle]'), block = form.querySelector('[data-ps-block]');
+  toggle?.addEventListener('click', () => { const open = block.hidden; block.hidden = !open; toggle.setAttribute('aria-expanded', String(open)); toggle.textContent = open ? 'Hide PowerShell' : 'Run it in PowerShell instead'; });
+  const copy = form.querySelector('[data-ps-copy]');
+  copy?.addEventListener('click', async () => {
+    setBusy(copy, true, 'Copying\u2026');
+    let ok = false; try { await globalThis.navigator?.clipboard?.writeText(code?.textContent || ''); ok = true; } catch { /* clipboard blocked */ }
+    setBusy(copy, false); copy.textContent = ok ? 'Copied' : 'Select the text and copy it'; setTimeout(() => { copy.textContent = 'Copy PowerShell'; }, 2500);
+  });
+}
+export function createPimView({ api, esc, emptyBox, root, self, entity = () => null, tenant = () => null }) {
   const $ = s => document.querySelector(s);
   const st = { rows: [], loaded: false, loading: false, userLoad: false, active: false, gen: 0, forId: null, data: null, form: null, msg: '', err: false, sort: null, filters: {}, excluded: {}, pending: new Map(), timer: null, lastBody: null, lastTable: null, lastNotes: null, lastSources: null, lastOpts: {} };
   // root may be a selector or a function returning the host element (app.js passes a function).
@@ -206,7 +228,7 @@ export function createPimView({ api, esc, emptyBox, root, self, entity = () => n
   function shell(host) {
     if (host.querySelector('[data-pim-shell]')) return;
     const sub = self ? 'Everything you are eligible for or active in: Entra roles, PIM groups and Azure roles. Activate or deactivate here; Microsoft applies the PIM policy.' : 'Read-only. Eligible and active Entra roles, PIM groups and Azure roles for the selected user.';
-    host.innerHTML = `<section class="panel" data-pim-shell><div class="panel-heading"><div><h2><span data-pim-title>${esc(title())}</span> <span class="count" data-pim-count></span></h2><p>${esc(sub)}</p></div><div class="card-actions"><button type="button" class="btn" data-pim-refresh>Refresh</button></div></div>
+    host.innerHTML = `<section class="panel" data-pim-shell><div class="panel-heading"><div><h2><span data-pim-title>${esc(title())}</span> <span class="count" data-pim-count></span></h2><p>${esc(sub)}</p></div><div class="card-actions">${self ? '<a class="btn" href="/elevation-api.html" target="_blank" rel="noopener">PowerShell and API</a>' : ''}<button type="button" class="btn" data-pim-refresh>Refresh</button></div></div>
 <p class="page-note" data-pim-status aria-live="polite"></p><div data-pim-form-host></div><p class="pim-sources" data-pim-sources></p><div data-pim-table-host></div><div data-pim-notes></div></section>`;
     st.lastBody = st.lastTable = st.lastNotes = st.lastSources = null;
     host.querySelector('[data-pim-refresh]').addEventListener('click', () => load({ user: true }));
@@ -317,8 +339,9 @@ export function createPimView({ api, esc, emptyBox, root, self, entity = () => n
     catch (e) { policy = { maxMinutes: 480, justification: true, reason: e.message }; }
     setBusy(q(`button[data-pim-row="${globalThis.CSS?.escape ? globalThis.CSS.escape(rowId(row)) : rowId(row)}"]`) || btn, false);
     st.form = { row, policy };
-    const h = q('[data-pim-form-host]'); h.innerHTML = activateFormHtml(row, policy, { esc }); status('');
+    const h = q('[data-pim-form-host]'); h.innerHTML = activateFormHtml(row, policy, { esc, tenantId: tenant() }); status('');
     const f = h.querySelector('[data-pim-form]');
+    wirePsBlock(f, row, { tenantId: tenant() });
     f.addEventListener('submit', e => { e.preventDefault(); submit(f); });
     f.querySelector('[data-pim-cancel]').addEventListener('click', () => { closeForm(); status(''); });
     f.scrollIntoView?.({ block: 'nearest' });

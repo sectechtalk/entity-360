@@ -17,11 +17,11 @@ const minsAgo = m => new Date(NOW - m * 6e4).toISOString();
 const status = (v, name) => v.checks.find(c => c.check === name)?.status;
 const denied = () => Object.assign(new Error('denied'), { status: 403 });
 
-// Shaped like contoso.com on 2026-11-14: pilot user in OU=SyncPilot, two DNS groups, PHS on, no last password sync time.
+// Shaped like contoso.com on 2026-11-14: pilot user in OU=EntraSync, two DNS groups, PHS on, no last password sync time.
 const tenant = (over = {}) => ({
   '/organization?': { value: [{ id: 'o1', onPremisesSyncEnabled: true, onPremisesLastSyncDateTime: minsAgo(10), ...over.org }] },
-  '/directory/onPremisesSynchronization': over.sync ?? { value: [{ features: { passwordSyncEnabled: true, softMatchOnUpnEnabled: true, passwordWritebackEnabled: false }, configuration: { accidentalDeletionPrevention: { synchronizationPreventionType: 'enabledForCount', alertThreshold: 500 }, anchorAttribute: 'mS-DS-ConsistencyGuid', synchronizationClientVersion: '2.6.92.0', currentExportData: { clientMachineName: 'SYNCSERVER01', pendingObjectsAddition: 0, pendingObjectsUpdate: 0, pendingObjectsDeletion: 0, totalConnectorSpaceObjects: 3 } } }] },
-  'onPremisesSyncEnabled eq true&$count=true&$top=999&$select=id,displayName,userPrincipalName': over.users ?? [{ id: 'u1', displayName: 'SEC Sync Pilot', userPrincipalName: 'sec-syncpilot@contoso.com', accountEnabled: true, onPremisesSamAccountName: 'sec-syncpilot', onPremisesDomainName: 'corp.contoso.com', onPremisesDistinguishedName: 'CN=SEC Sync Pilot,OU=SyncPilot,DC=corp,DC=contoso,DC=com', onPremisesLastSyncDateTime: '2026-10-31T01:00:00Z' }],
+  '/directory/onPremisesSynchronization': over.sync ?? { value: [{ features: { passwordSyncEnabled: true, softMatchOnUpnEnabled: true, passwordWritebackEnabled: false }, configuration: { accidentalDeletionPrevention: { synchronizationPreventionType: 'enabledForCount', alertThreshold: 500 }, anchorAttribute: 'mS-DS-ConsistencyGuid', synchronizationClientVersion: '2.6.92.0', currentExportData: { clientMachineName: 'SERVER01', pendingObjectsAddition: 0, pendingObjectsUpdate: 0, pendingObjectsDeletion: 0, totalConnectorSpaceObjects: 3 } } }] },
+  'onPremisesSyncEnabled eq true&$count=true&$top=999&$select=id,displayName,userPrincipalName': over.users ?? [{ id: 'u1', displayName: 'SEC Sync Pilot', userPrincipalName: 'sec-syncpilot@contoso.com', accountEnabled: true, onPremisesSamAccountName: 'sec-syncpilot', onPremisesDomainName: 'corp.contoso.com', onPremisesDistinguishedName: 'CN=SEC Sync Pilot,OU=EntraSync,DC=corp,DC=contoso,DC=com', onPremisesLastSyncDateTime: '2026-10-31T01:00:00Z' }],
   'onPremisesSyncEnabled eq true&$count=true&$top=999&$select=id,displayName,description': over.groups ?? [
     { id: 'g2', displayName: 'DnsUpdateProxy', securityEnabled: true, mailEnabled: false, onPremisesSamAccountName: 'DnsUpdateProxy', onPremisesNetBiosName: 'SEC', onPremisesSecurityIdentifier: 'S-1-5-21-1-1102' },
     { id: 'g1', displayName: 'DnsAdmins', securityEnabled: true, mailEnabled: false, onPremisesSamAccountName: 'DnsAdmins', onPremisesNetBiosName: 'SEC', onPremisesSecurityIdentifier: 'S-1-5-21-1-1101' }],
@@ -61,7 +61,7 @@ test('verdict: sync errors, pending exports and accidental delete protection', (
 });
 
 test('helpers: OU path and error text', () => {
-  assert.equal(ouPath('CN=SEC Sync Pilot,OU=SyncPilot,DC=corp,DC=contoso,DC=com'), 'OU=SyncPilot,DC=corp,DC=contoso,DC=com');
+  assert.equal(ouPath('CN=SEC Sync Pilot,OU=EntraSync,DC=corp,DC=contoso,DC=com'), 'OU=EntraSync,DC=corp,DC=contoso,DC=com');
   assert.equal(ouPath('CN=Smith\\, Ann,OU=Staff,DC=corp,DC=contoso,DC=com'), 'OU=Staff,DC=corp,DC=contoso,DC=com');
   assert.equal(errorText([{ category: 'PropertyConflict', propertyCausingError: 'UserPrincipalName', value: 'a@x.com', occurredDateTime: '2026-11-01T00:00:00Z' }]), 'PropertyConflict: UserPrincipalName = a@x.com (since 2026-11-01)');
 });
@@ -72,11 +72,11 @@ test('Sync health page with the live tenant shape', async () => {
   assert.equal(health.title, 'Sync health: Healthy');
   assert.match(health.link, /AADConnectMenuBlade\/~\/ConnectSync$/);
   const conn = Object.fromEntries(connect.rows);
-  assert.equal(conn['Connect server'], 'SYNCSERVER01');
+  assert.equal(conn['Connect server'], 'SERVER01');
   assert.equal(conn['Connect version'], '2.6.92.0');
   assert.equal(conn['Synced groups'], '2');
   assert.deepEqual(features.rows.find(r => r[0] === 'Accidental delete threshold'), ['Accidental delete threshold', '500']);
-  assert.equal(users.rows[0][3], 'OU=SyncPilot,DC=corp,DC=contoso,DC=com');
+  assert.equal(users.rows[0][3], 'OU=EntraSync,DC=corp,DC=contoso,DC=com');
   assert.match(pageHtml('h-sync', { data: d }, h), /Open in Entra/);
 });
 
@@ -236,7 +236,7 @@ test('Sync health: a big verdict banner on top, status badges, Connect leftovers
 // INVESTIGATE > Access > AD groups, shaped like corp.contoso.com: E360 Test 1 is in SEC-Finance, which is in SEC-FS-Finance-RW.
 const U1 = '11111111-1111-1111-1111-111111111111';
 const adTenant = (over = {}) => ({
-  [`/users/${U1}?`]: over.user ?? { id: U1, onPremisesSyncEnabled: true, onPremisesSamAccountName: 'e360-test1', onPremisesDomainName: 'corp.contoso.com', onPremisesDistinguishedName: 'CN=E360 Test 1,OU=Users,OU=SyncPilot,DC=corp,DC=contoso,DC=com' },
+  [`/users/${U1}?`]: over.user ?? { id: U1, onPremisesSyncEnabled: true, onPremisesSamAccountName: 'e360-test1', onPremisesDomainName: 'corp.contoso.com', onPremisesDistinguishedName: 'CN=E360 Test 1,OU=Users,OU=EntraSync,DC=corp,DC=contoso,DC=com' },
   [`/users/${U1}/transitiveMemberOf`]: over.all ?? [
     { id: 'gFin', displayName: 'SEC-Finance', securityEnabled: true, onPremisesSyncEnabled: true, onPremisesSamAccountName: 'SEC-Finance', onPremisesNetBiosName: 'SEC', onPremisesSecurityIdentifier: 'S-1-5-21-2799850457-1661112821-634973895-1109' },
     { id: 'gRW', displayName: 'SEC-FS-Finance-RW', securityEnabled: true, onPremisesSyncEnabled: true, onPremisesSamAccountName: 'SEC-FS-Finance-RW', onPremisesNetBiosName: 'SEC', onPremisesSecurityIdentifier: 'S-1-5-21-2799850457-1661112821-634973895-1111' },

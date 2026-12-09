@@ -53,7 +53,7 @@ test('Azure PIM: assignedTo() first, principalId filter when a subscription reje
 test('live report: Intune uses /users/{id}/managedDevices, directory failures name the exact call, Defender is not in the report', async () => {
   const urls = [];
   const api = {
-    async request(url) { urls.push(url); if (url === `/v1.0/users/${U}`) return { id: U, displayName: 'Aaron', userPrincipalName: 'a@example.test' }; throw err(403); },
+    async request(url) { urls.push(url); if (url === `/v1.0/users/${U}`) return { id: U, displayName: 'Megan', userPrincipalName: 'a@example.test' }; throw err(403); },
     async pages(url) {
       urls.push(url);
       if (url.includes('oauth2PermissionGrants')) throw err(403, { upstreamCode: 'Authorization_RequestDenied' });

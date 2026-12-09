@@ -40,7 +40,7 @@ test('applyView guards every sub-view so one failure cannot block navigation', (
   const body = app.slice(app.indexOf('function applyView('), app.indexOf('\n}', app.indexOf('function applyView(')));
   assert.doesNotMatch(body, /^\s+\w+\.(setActive|setEmergency|setLogs)\(/m);
   assert.match(body, /guardView\('authzView\.setActive'/);
-  assert.match(body, /navSections\.expandFor\(state\.view\)/);
+  assert.match(body, /navSections\.expandFor\(railView\(state\.view\)\)/);
 });
 
 // Browser click-through (Edge via Playwright). Skips only if no browser can launch on this machine.
@@ -51,26 +51,26 @@ test('admin can open Authorization log; sections collapse, persist and scroll', 
   let browser; try { browser = await chromium.launch({ channel: 'msedge' }); } catch { try { browser = await chromium.launch(); } catch { t.skip('no browser available'); return; } }
   const { createApp } = await import('../server/index.mjs');
   let authRequest;
-  const account = { homeAccountId: `u.${TENANT}`, localAccountId: '33333333-3333-3333-3333-333333333333', tenantId: TENANT, username: 'aaron@example.test', name: 'Aaron' };
+  const account = { homeAccountId: `u.${TENANT}`, localAccountId: '33333333-3333-3333-3333-333333333333', tenantId: TENANT, username: 'megan@example.test', name: 'Megan' };
   const mock = { getAuthCodeUrl: async o => { authRequest = o; return `http://127.0.0.1:${PORT}/auth/callback?code=${'c'.repeat(20)}&state=${o.state}`; },
     acquireTokenByCode: async () => ({ account, idTokenClaims: { nonce: authRequest.nonce, roles: ['E360.Admin', 'E360.Reader'] }, accessToken: 'x' }),
     getTokenCache: () => ({ serialize: () => '{}', deserialize() {} }), acquireTokenSilent: async () => ({ accessToken: 'x', account }) };
   const server = createApp({ port: PORT, confidential: true, enforceRoles: true, demoMode: false, createConfidential: () => mock, certificate: () => ({ thumbprint: 'A'.repeat(40), privateKey: 'test' }),
-    apiFetcher: async () => new Response(JSON.stringify({ value: [], id: account.localAccountId, displayName: 'Aaron', userPrincipalName: account.username, accountEnabled: true }), { status: 200, headers: { 'content-type': 'application/json' } }) }).listen(PORT, '127.0.0.1');
+    apiFetcher: async () => new Response(JSON.stringify({ value: [], id: account.localAccountId, displayName: 'Megan', userPrincipalName: account.username, accountEnabled: true }), { status: 200, headers: { 'content-type': 'application/json' } }) }).listen(PORT, '127.0.0.1');
   await new Promise(r => server.once('listening', r));
   try {
     const page = await browser.newPage({ viewport: { width: 1100, height: 600 } });
     const errors = []; page.on('pageerror', e => errors.push(e.message));
     await page.goto(`http://127.0.0.1:${PORT}/`);
-    await page.waitForFunction(() => !document.querySelector('#navigation [data-view=authz]').hidden, null, { timeout: 15000 });
+    await page.waitForFunction(() => !document.querySelector('#events-tab-authz').hidden, null, { timeout: 15000 });
     // Every section starts collapsed except the one holding the page on screen (Summary, under INVESTIGATE).
     const expandedSections = () => page.$$eval('#navigation .nav-label', ls => ls.filter(l => l.getAttribute('aria-expanded') === 'true').map(l => l.dataset.section));
     assert.deepEqual(await expandedSections(), ['investigate']);
     assert.equal(await page.isVisible('#navigation [data-view="licenses"]'), false);
-    await page.click('#navigation [data-view="authz"]');
+    await page.click('#navigation [data-view="events"]');
     await page.waitForFunction(() => !document.querySelector('#authz-panel').hidden);
-    assert.equal(await page.textContent('#page-title'), 'Authorization log');
-    assert.equal(await page.getAttribute('#navigation .active', 'data-view'), 'authz');
+    assert.equal(await page.textContent('#page-title'), 'Logs and events');
+    assert.equal(await page.getAttribute('#navigation .active', 'data-view'), 'events');
 
     // Open every section: the rail then scrolls at 600px height.
     for (const l of await page.$$('#navigation .nav-label[aria-expanded="false"]')) await l.click();

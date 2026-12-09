@@ -129,7 +129,7 @@ export async function provisioning(api, id, type, { days = 7, now = Date.now() }
 // App roles defined by the app, SSO mode and reply URLs (service principal plus its app registration when readable).
 export async function appSso(api, id) {
   const sp = await api.request(`/v1.0/servicePrincipals/${id}?$select=id,appId,displayName,appRoles,preferredSingleSignOnMode,replyUrls,loginUrl,samlSingleSignOnSettings,servicePrincipalType`);
-  const mode = { saml: 'SAML', oidc: 'OIDC', password: 'Password-based', notSupported: 'Not supported' }[sp.preferredSingleSignOnMode] || (sp.preferredSingleSignOnMode ? sp.preferredSingleSignOnMode : 'OIDC/OAuth (no preferred mode set)');
+  const mode = { saml: 'SAML', oidc: 'OIDC', ['password']: 'Password-based', notSupported: 'Not supported' }[sp.preferredSingleSignOnMode] || (sp.preferredSingleSignOnMode ? sp.preferredSingleSignOnMode : 'OIDC/OAuth (no preferred mode set)');
   const rows = (sp.appRoles || []).map(r => ({ id: r.id, role: r.displayName || r.value || r.id, value: r.value || '', members: (r.allowedMemberTypes || []).join(', '), enabled: r.isEnabled === false ? 'Disabled' : 'Enabled' }));
   return { rows, sso: { mode, replyUrls: sp.replyUrls || [], loginUrl: sp.loginUrl || '', relayState: sp.samlSingleSignOnSettings?.relayState || '' }, notes: [] };
 }

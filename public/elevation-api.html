@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Entity 360 · Elevation API and PowerShell</title><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/elevation.css"></head><body>
+<header><a href="/">◈ Entity 360</a><span>ELEVATION API · LOCAL TO THIS PC</span></header>
+<main>
+<div class="eyebrow">PRIVILEGED IDENTITY MANAGEMENT</div>
+<h1>Elevation: the page, the API and the PowerShell</h1>
+<p class="lead">Every way to elevate does the same thing: it asks Microsoft PIM, as you, to activate a role or a PIM group. Use the My PIM page, let Exchange 360 ask Entity 360 through this API, or run the PowerShell yourself.</p>
+<nav><a href="#rules">How it stays safe</a><a href="#api">API</a><a href="#elevate">Activate from another app</a><a href="#powershell">PowerShell, step by step</a><a href="#portal">Portal</a></nav>
+<section id="rules"><h2>How it stays safe</h2><ul>
+<li><strong>Runs as you.</strong> Every read and every activation uses your own Entity 360 sign-in (delegated). Entity 360 never elevates with its own app identity, and another app can never send an activation.</li>
+<li><strong>This PC only.</strong> The API answers only on <code>http://localhost:3600</code>, never in the hosted copy, and only to the apps listed in <code>E360_ELEVATION_ORIGINS</code> (default: Exchange 360 at <code>http://localhost:8360</code>). Set <code>E360_ELEVATION_API=false</code> to turn it off.</li>
+<li><strong>Microsoft decides.</strong> Approval, MFA, reason, ticket and maximum duration come from the PIM policy, exactly as in the portal.</li>
+<li><strong>Audited.</strong> Every activation is written to the Entity 360 audit trail with who, what, how long, the reason and Microsoft's answer.</li>
+<li><strong>Another user.</strong> Reading someone else needs the E360.Reader role in Entity 360, plus a directory role Microsoft accepts (Global Reader or Privileged Role Administrator). Only you can activate your own eligibility.</li></ul></section>
+<section id="api"><h2>API</h2><p>Base address <code>http://localhost:3600</code>. Call it from the browser with your Entity 360 session: <code>fetch(url, { credentials: 'include' })</code>. A <code>401</code> means sign in to Entity 360 first.</p>
+<div class="table-wrap"><table><thead><tr><th>Call</th><th>Returns</th><th>PowerShell step</th></tr></thead><tbody>
+<tr><td><code>GET /api/elevation/eligible?user=me</code></td><td>Entra roles, PIM groups and Azure roles you can activate. Each row has <code>activateUrl</code> (open it to activate) and <code>powershell</code> (the same activation as a script). <code>user</code> can also be a UPN or object id.</td><td>2, then 4</td></tr>
+<tr><td><code>GET /api/elevation/active?user=me</code></td><td>What is active now with <code>minutesLeft</code>, and <code>pending</code> requests waiting for an approver.</td><td>3, 5</td></tr>
+<tr><td><code>GET /api/elevation/approvals</code></td><td>Requests waiting on <em>you</em> to approve, with the requester and reason.</td><td>6</td></tr>
+<tr><td><code>GET /api/elevation/powershell</code></td><td>Every step below as JSON.</td><td>All</td></tr>
+<tr><td><code>POST /api/elevation/activate</code></td><td>Entity 360's own pages only (same origin and CSRF token). Other apps open <code>/elevate</code>.</td><td>4</td></tr>
+</tbody></table></div></section>
+<section id="elevate"><h2>Activate from another app</h2><p>Exchange 360 opens the row's <code>activateUrl</code> in a window. Entity 360 shows its own sign-in (if needed) and the reason prompt, sends the activation as you, waits until Microsoft shows it active, then sends the opener this message and offers to close:</p>
+<pre>{ source: 'entity-360', kind: 'elevation', status: 'Active' | 'PendingApproval' | 'Cancelled' | ..., type, name, key, requestId }</pre>
+<p>The opener listens with <code>addEventListener('message', e =&gt; { if (e.origin === 'http://localhost:3600' &amp;&amp; e.data?.source === 'entity-360') refresh(); })</code>.</p></section>
+<section id="powershell"><h2>PowerShell, step by step</h2><p>Run in PowerShell 7 on this PC. It signs in as you, so Microsoft asks for your MFA and applies the same PIM policy. Modules: <code>Microsoft.Graph.Identity.Governance</code> for Entra roles and PIM groups, <code>Az.Resources</code> for Azure roles. Steps 1 to 5 use cmdlets from the Microsoft Graph PowerShell reference. Step 6 (approving) has not yet been run live in contoso.com.</p><div data-ps-steps></div></section>
+<section id="portal"><h2>Portal</h2><p>The same actions in the portal (My roles):</p><div class="card-actions" data-portal-links></div><p><a href="https://entra.microsoft.com/#view/Microsoft_Azure_PIMCommon/ApproveRequestMenuBlade/~/aadmigratedroles" target="_blank" rel="noopener">Approve requests</a> (link not yet opened live).</p></section>
+</main><script type="module" src="/guide-page.js"></script><script type="module" src="/elevation-api.js"></script></body></html>

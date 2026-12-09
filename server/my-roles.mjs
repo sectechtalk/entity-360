@@ -2,6 +2,7 @@
 // Access > Admin roles points here when the selected entity is the signed-in user, so the rows are not repeated.
 import { queryUrl, describeError } from './model.mjs';
 import { withFallback, azurePim, resolveScopes, PIM_GROUP_SCOPE } from './live.mjs';
+import { principalMap, intuneRoles, defenderRoles } from './rbac-planes.mjs';
 import { resourceGraph, roleAssignmentQuery, SUBSCRIPTIONS_QUERY, pimTiming } from './access.mjs';
 
 export const entraRoleLink = (id, name) => `https://entra.microsoft.com/#view/Microsoft_AAD_IAM/RoleMenuBlade/~/RoleMembers/objectId/${encodeURIComponent(id)}/roleName/${encodeURIComponent(name || '')}/roleTemplateId/${encodeURIComponent(id)}/adminUnitObjectId//customRole~/false/resourceScope/%2F`;
@@ -9,7 +10,7 @@ export const azureScopeLink = (tenant, scope) => `https://portal.azure.com/#@${t
 const membershipOf = (eligible, t) => eligible ? 'Eligible' : t.permanent ? 'Permanent' : 'Active';
 const timing = t => ({ granted: t.granted ?? null, remaining: Number.isFinite(t.remaining) ? t.remaining : null });
 
-export async function myRoles(api, me, groups = [], { tenant, maxSubscriptions = 25 } = {}) {
+export async function myRoles(api, me, groups = [], { tenant, maxSubscriptions = 25, beta = false } = {}) {
   let ok = false; const rows = [], problems = { partial: [], unavailable: [] }, notes = [];
   const fail = (src, e) => ([401, 403, 404].includes(e.status) ? problems.unavailable : problems.partial).push({ source: src, reason: describeError(e) });
   const nameOf = new Map(groups.map(g => [g.id, g.name]));
@@ -64,6 +65,18 @@ export async function myRoles(api, me, groups = [], { tenant, maxSubscriptions =
       } catch (e) { fail('My Azure PIM', e); }
     }
   } catch (e) { fail('My Azure PIM', e); }
+  // Intune and Defender XDR roles (live Graph reads; Defender is beta-only in Graph).
+  const groupRows = groups.filter(g => !['Administrative unit', 'Directory role'].includes(g.kind));
+  const principals = principalMap(me.id, new Set(groupRows.filter(g => g.membership === 'Direct').map(g => g.id)), groupRows.map(g => g.id), new Map(groupRows.map(g => [g.id, g.name])));
+  const planes = [['Intune role', 'My Intune roles', () => intuneRoles(api, principals)]];
+  if (beta) planes.push(['Defender XDR role', 'My Defender XDR roles', () => defenderRoles(api, principals)]);
+  else problems.unavailable.push({ source: 'My Defender XDR roles', reason: 'Microsoft Graph returns these only on the beta endpoint. Set ENABLE_GRAPH_BETA=true to read them.' });
+  for (const [kind, src, read] of planes) {
+    try {
+      const r = await read(); ok = true;
+      for (const x of r.rows) rows.push({ id: x.id, name: x.name, kind, membershipType: 'n/a', roleAssignable: false, membership: 'Permanent', source: x.assignment.replace(/^Through /, 'Group: '), scope: x.scopeName, granted: null, remaining: null, link: x.link });
+    } catch (e) { fail(src, e); }
+  }
   const dedupe = (list, key) => [...new Map(list.map(x => [key(x), x])).values()];
   return { ok: ok || rows.length > 0, rows: dedupe(rows, x => `${x.kind}|${x.id}|${x.membership}`), problems: { partial: dedupe(problems.partial, x => x.source + x.reason), unavailable: dedupe(problems.unavailable, x => x.source + x.reason) }, notes };
 }

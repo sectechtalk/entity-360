@@ -1,4 +1,4 @@
-// Sign-ins table columns (Aaron, 2026-10-25): Date, Request ID, Application, Status, Sign-in error code, IP address,
+// Sign-ins table columns (owner, 2026-10-25): Date, Request ID, Application, Status, Sign-in error code, IP address,
 // Location, Conditional Access, Risk, Agent type, Authentication requirement; bucket 2 adds Tenant, Sign-in type and Session. Risk is riskLevelDuringSignIn + riskState (v1.0). Agent type (signIn.agent.agentType) and
 // authenticationRequirement exist only in Graph beta; v1.0 rows show an em dash. filter:false = not a category (no header filter).
 export const SIGNIN_HEADERS = ['Date', 'Request ID', 'Application', 'Status', 'Sign-in error code', 'IP address', 'Location', 'Conditional Access', 'Risk', 'Agent type', 'Authentication requirement', 'Tenant', 'Sign-in type', 'Session'];

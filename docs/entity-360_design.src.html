@@ -92,7 +92,7 @@ svg .gray{fill:var(--gray);stroke:var(--graye)}svg .teal{fill:var(--teal);stroke
 </ul>
 
 <h2 id="flow">4 Data flow (Option 1, Phase 1)</h2>
-<p class="muted">The diagram shows the original localhost flow. Hosted (since Oct 24, 2026) the steps are the same: the server runs in Azure Container Apps, the callback is <code>https://app-e360.example-00000000.westus3.azurecontainerapps.io/auth/callback</code>, and the Key Vault token comes from the container's managed identity instead of the signed-in Azure CLI user.</p>
+<p class="muted">The diagram shows the original localhost flow. Hosted (since Oct 24, 2026) the steps are the same: the server runs in Azure Container Apps, the callback is <code>https://app-e360.&lt;env&gt;.westus3.azurecontainerapps.io/auth/callback</code>, and the Key Vault token comes from the container's managed identity instead of the signed-in Azure CLI user.</p>
 <svg viewBox="0 0 680 480" role="img" aria-labelledby="dft dfd"><title id="dft">Entity 360 sign-in and data flow</title><desc id="dfd">Eight numbered steps between the browser, the Entity 360 server, Microsoft Entra ID and the source APIs.</desc>
 <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
 <rect x="10" y="100" width="410" height="110" rx="8" fill="none" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4 4"/>

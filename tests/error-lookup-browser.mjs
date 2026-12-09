@@ -17,7 +17,7 @@ try {
  assert.equal(await page.locator('#error-lookup-frame').getAttribute('src'),'https://login.microsoftonline.com/error?code=53000');
  await page.keyboard.press('Escape');
  assert.equal(await page.locator('#error-lookup-dialog').isVisible(),false);
- await page.locator('[data-view="signins"]').click();
+ await page.locator('#navigation [data-view="events"]').click(); await page.locator('#events-tabs .tab[data-tab="signins"]').click();
  await page.locator('#signin-run').click();
  await page.locator('[data-error-code]').first().click();
  assert.equal(await page.locator('#error-lookup-code').inputValue(),'53000');

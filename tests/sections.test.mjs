@@ -1,4 +1,4 @@
-// Aaron's rule (2026-11-27): every section on every page is collapsible and starts collapsed (public/sections.js).
+// The owner's rule (2026-11-27): every section on every page is collapsible and starts collapsed (public/sections.js).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

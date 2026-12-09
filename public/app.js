@@ -1,4 +1,6 @@
 import { NEWHIRE_VIEWS, createNewHireUi } from './newhire.js';
+import { HOWTO_VIEWS, createHowtoUi } from './howto.js';
+import { FEEDBACK_VIEW, FEEDBACK_TITLE, createFeedbackUi } from './feedback.js';
 import { tipHtml } from './tip.js';
 import { createBillingView } from './billing.js';
 import { hasRole } from './role-model.js';
@@ -22,12 +24,14 @@ import { accessPortalLinksHtml } from './access-portals.js';
 import { installButtonFeedback } from './btn-feedback.js';
 import { installDisabledWhy } from './disabled-why.js';
 import { installSections } from './sections.js';
+import { installFavorites } from './favorites.js';
 installButtonFeedback(document);
 installSections(document);
 installDisabledWhy(document);
 import './error-lookup.js';
 import { createSignInLookup } from './signins.js';
-import { joinTypeLabel } from './device-links.js';
+import { entraDeviceLink, intuneDeviceLink } from './device-links.js';
+import { deviceFacts } from './device-cards.js';
 import { createDeviceLookupView } from './device-lookup.js';
 import { reportUrl, bindReportButton, downloadReport, REPORT_LABEL, REPORT_TIP } from './entity-pdf.js';
 import { accountCardText } from './account-state.js';
@@ -36,6 +40,7 @@ import { installColumnResize } from './col-resize.js';
 import { ACTIVITY_HEADERS, activityColumns, activityService, activityCategory, activityStatus, activityActor } from './activity-columns.js';
 import { installNavSections } from './nav-sections.js';
 import { viewFromHash, tabFromHash, writeView, writeTab, onViewChange } from './router.js';
+import { EVENTS_VIEW, EVENTS_GROUP, tabView, railView, legacyEventsHash, RENAMED_VIEWS, RENAMED_TABS, pickEventsTab, NO_ENTITY_TEXT } from './logs-events.js';
 import { installTabs, syncTabs } from './tabs.js';
 import { missingRole, deniedHtml, VIEW_ROLES } from './access-denied.js';
 import { filterOptions, applyFilters, multiSelectHtml, wireMultiSelects, filtersIntoHeaders, installMultiSelectDismiss, remainingBucket, grantedBucket, REMAINING_BUCKETS, GRANTED_BUCKETS } from './multiselect.js';
@@ -71,11 +76,20 @@ const external = (url, label, cls = 'btn') => `<a href="${safeUrl(url)}" target=
 const initials = name => String(name || '').split(/[\s-]+/).map(s => s[0]).slice(0, 2).join('').toUpperCase();
 const typeLabel = type => ({ user: 'User', application: 'Application', managedIdentity: 'Managed identity', device: 'Device' }[type] || type);
 const categoryIcon = category => ({ 'Sign-ins': 'user', CLI: 'terminal', API: 'cloud', Changes: 'document', Governance: 'key', 'Data access': 'document' }[category] || 'activity');
-const state = { resultFilter: null, policyKind: null, autoRan: new Set(), session: null, report: null, entity: null, view: 'summary', tab: 'ca', signinFilter: 'all', deviceStates: {}, category: 'All', source: 'all', direction: 'all', selected: null, page: 0, policyMode: 'current', days: 7, range: null, searchResults: [], searchIndex: -1, loading: false, fx: { excluded: {}, open: null } };
+const state = { resultFilter: null, policyKind: null, autoRan: new Set(), session: null, report: null, entity: null, view: 'summary', tab: 'ca', evTab: null, signinFilter: 'all', deviceStates: {}, category: 'All', source: 'all', direction: 'all', selected: null, page: 0, policyMode: 'current', days: 7, range: null, searchResults: [], searchIndex: -1, loading: false, fx: { excluded: {}, open: null } };
+// Old addresses (#authz, #access/audit, #access/pimreq, #access/prov) open their tab on Logs and Events.
+function redirectLegacyHash() {
+  const to = legacyEventsHash(location.hash);
+  if (to) history.replaceState(history.state, '', `${location.pathname}${location.search}${to}`);
+  return Boolean(to);
+}
+redirectLegacyHash();
 const linkedHash = location.hash; // read before anything rewrites the URL
 let searchTimer, searchVersion = 0, requestVersion = 0, pollTimer, toastTimer;
 let pageSize = DEFAULT_PAGE_SIZE;
 const newHireUi = createNewHireUi({ root: id => document.getElementById(`${id}-panel`) });
+const howtoUi = createHowtoUi({ root: id => document.getElementById(`${id}-panel`) });
+const feedbackUi = createFeedbackUi({ root: () => document.getElementById('feedback-panel'), api: (...a) => api(...a), toast: m => toast(m) });
 const signinPaging = { page: 0, size: DEFAULT_PAGE_SIZE };
 const presetRange = days => ({ from: new Date(Date.now() - days * 86400000).toISOString(), to: new Date().toISOString() });
 state.range = presetRange(7);
@@ -84,6 +98,7 @@ const csrfHeaders = () => (state.session ? { 'X-CSRF-Token': state.session.csrf 
 async function api(url, options = {}) {
   const response = await fetch(url, { ...options, headers: { 'Content-Type': 'application/json', ...(state.session ? { 'X-CSRF-Token': state.session.csrf } : {}), ...options.headers } });
   const data = await response.json();
+  if (response.headers?.get?.('X-E360-Roles-Changed')) rolesChanged();
   if (response.status === 401 && data.signin) signedOut(data.signin);
   if (response.status === 403 && data.requiredRole) showDenied(data.requiredRole);
   if (!response.ok) throw new Error(data.error || 'Request failed.');
@@ -112,7 +127,7 @@ function toast(message) { $('#toast').textContent = message; $('#toast').hidden 
 function notice(message, error = false) { $('#notice').textContent = message || ''; $('#notice').classList.toggle('error', error); $('#notice').hidden = !message; }
 async function copy(value) { try { await navigator.clipboard.writeText(String(value)); toast('Copied to clipboard'); } catch { toast('Clipboard unavailable. Select and copy the text from details.'); } }
 const signInLookup = createSignInLookup({ api, session: () => state.session, entity: () => state.entity, esc, external, resultBadge, showEvidence, onSources: sourceLinks });
-const accountView = createAccountView({ api, session: () => state.session, esc, external, onSources: sourceLinks, openConnection });
+const accountView = createAccountView({ api, session: () => state.session, esc, external, onSources: sourceLinks, openConnection, renderDeviceCards: (root, dev, states, rerender) => renderDeviceCards(root, dev, states, 'mydev', rerender) });
 const intuneView = createIntuneView({ api, session: () => state.session, esc, external, onSources: sourceLinks, openConnection });
 const licenseView = createLicenseView({ api, session: () => state.session, esc, external, onSources: sourceLinks, openConnection, onConnectionsChanged: async () => { state.session = await api('/api/session'); sessionUI(); } });
 const billingView = createBillingView({ api, esc, external, onSources: sourceLinks, openConnection });
@@ -146,7 +161,7 @@ function sessionUI() {
 const ENTITY_VIEWS = ['summary', 'signins', 'access', 'devices', 'activity', 'pim'];
 const MY_VIEWS = ['my-summary', 'my-signins', 'my-access', 'my-device', 'my-pim'];
 const pimView = createPimView({ api, esc, emptyBox: t => emptyBox(t), root: () => $('#pim-page-body'), self: false, entity: () => state.entity });
-const myPimView = createPimView({ api, esc, emptyBox: t => emptyBox(t), root: () => $('#my-pim'), self: true, entity: () => null });
+const myPimView = createPimView({ api, esc, emptyBox: t => emptyBox(t), root: () => $('#my-pim'), self: true, entity: () => null, tenant: () => state.session?.activeTenant || state.session?.defaultTenant || null });
 const roleReason = role => { const s = state.session; return s?.rolesEnforced && !hasRole(s.appRoles, role) ? `Requires ${role} role` : ''; };
 // Disable a button with a visible reason; enabling clears a reason we set.
 function setOff(el, reason) {
@@ -209,6 +224,7 @@ function pimGroupsLine(pg) {
     : pg.rows.map(x => `${x.group} (${x.access.toLowerCase()}, ${x.end ? `until ${new Date(x.end).toLocaleDateString()}` : 'permanent'})`).join('; ');
   return `<p class="pim-groups-line"><strong>PIM group memberships:</strong> ${esc(text)}</p>`;
 }
+const PLANE = { azure: 'Azure', intuneRoles: 'Intune', defenderRoles: 'Defender XDR' };
 function roleRow(p) {
   const t = p.timing || null;
   const type = /eligible/i.test(`${p.status} ${p.assignment}`) ? 'Eligible' : t && !t.permanent ? 'Active' : 'Permanent';
@@ -221,7 +237,7 @@ function roleRow(p) {
   const remaining = t && Number.isFinite(t.remaining) ? (t.remaining > 0 ? fmtDuration(t.remaining) : 'Expired') : type === 'Permanent' ? 'No end date' : 'Not returned';
   const ms = t && Number.isFinite(t.remaining) ? t.remaining : null;
   const definition = p.builtIn === true ? 'Built-in' : p.builtIn === false ? 'Custom' : p.source === 'azure' ? 'Azure RBAC' : 'Not returned';
-  return { p, plane: p.source === 'azure' ? 'Azure' : 'Entra', type, definition, scope, via, granted, remaining, ms, remainingBucket: remainingBucket(ms, ms == null && type === 'Permanent'), grantedBucket: grantedBucket(t?.granted) };
+  return { p, plane: PLANE[p.source] || 'Entra', type, definition, scope, via, granted, remaining, ms, remainingBucket: remainingBucket(ms, ms == null && type === 'Permanent'), grantedBucket: grantedBucket(t?.granted) };
 }
 const roles = () => (state.report?.policies || []).filter(p => p.kind === 'Role').map(roleRow);
 const devicePolicies = () => (state.report?.policies || []).filter(p => p.kind === 'Device');
@@ -238,7 +254,7 @@ function clearReport() {
   requestVersion++;
   searchVersion++; clearTimeout(searchTimer); hideSearch(); state.searchResults = []; state.searchIndex = -1; $('#search-results').innerHTML = ''; $('#entity-search').value = '';
   state.report = null; state.entity = null; state.selected = null; state.source = 'all'; state.loading = false; state.autoRan = new Set(); state.deviceStates = {};
-  for (const selector of ['#summary-cards', '#signin-table-rows', '#access-tab-body', '#device-cards', '#event-rows', '#coverage-list', '#evidence-content', '#entity-header']) $(selector).innerHTML = '';
+  for (const selector of ['#summary-cards', '#signin-table-rows', '#access-tab-body', '#events-tab-body', '#device-cards', '#event-rows', '#coverage-list', '#evidence-content', '#entity-header']) $(selector).innerHTML = '';
   $('#signin-drawer').hidden = true; $('#loading').hidden = true; $('#refresh-button').disabled = false; notice('');
   renderTopbar();
   signInLookup.reset(); deviceView.reset(); accountView.reset(); myPimView.reset(); pimView.reset(); intuneView.reset(); licenseView.reset(); billingView.reset(); applyView();
@@ -274,7 +290,7 @@ function render() {
   const r = state.report;
   if (!r) return;
   renderTopbar();
-  renderSummary(); renderSignins(); renderAccess(); renderDevices(); renderActivity(); renderCoverage();
+  renderSummary(); renderSignins(); renderAccess(); renderEvents(); renderDevices(); renderActivity(); renderCoverage();
   $('#coverage-footer').textContent = `The following sources were used - ${r.partial ? 'Partial collection' : 'Available evidence only'}`;
   $('#coverage-sources').innerHTML = r.sources.map(s => `<li>${esc(s.name)}</li>`).join('');
   $('#updated-at').textContent = `Retrieved ${new Date(r.updatedAt).toLocaleTimeString('en-GB', { timeZone: 'UTC' })} UTC`;
@@ -305,7 +321,7 @@ document.addEventListener('click', event => {
   const b = event.target.closest('[data-go]');
   if (!b || b.disabled) return;
   if (b.dataset.filter) state.signinFilter = b.dataset.filter;
-  if (b.dataset.tab) state.tab = b.dataset.tab;
+  if (b.dataset.tab) { if (b.dataset.go === EVENTS_VIEW) state.evTab = b.dataset.tab; else state.tab = b.dataset.tab; }
   state.view = b.dataset.go;
   if (state.report) { renderSignins(); renderAccess(); }
   applyView();
@@ -369,7 +385,7 @@ function renderAccess() {
   syncTabs($('#access-page [role="tablist"]')); if (state.view === 'access') writeTab('access', state.tab);
   $('#access-portal-links').innerHTML = accessPortalLinksHtml(state.tab, { tenant: state.session?.activeTenant || r.entity?.tenant || state.session?.defaultTenant, entity: r.entity }, { esc });
   const body = $('#access-tab-body');
-  if (B3_TABS[state.tab]) { renderB3(body); return; }
+  if (B3_TABS[state.tab]) { const key = state.tab; renderB3(body, key, renderAccess, () => state.view !== EVENTS_VIEW && state.tab === key); return; }
   if (state.tab === 'ca') {
     const all = r.policies.filter(p => p.kind === 'Conditional Access');
     const cols = [{ key: 'ca.result', label: 'Result', get: caResult }];
@@ -381,9 +397,9 @@ function renderAccess() {
     body.innerHTML = `<p class="self-roles-note">Your own admin roles are listed on My access, under Group memberships and Role assignments. <button type="button" class="btn" data-go="my-access">Open My access</button></p>`;
   } else if (state.tab === 'roles') {
     const all = roles();
-    const cols = [{ key: 'roles.role', label: 'Role', get: x => x.p.name }, { key: 'roles.type', label: 'Type', get: x => x.type }, { key: 'roles.granted', label: 'Granted', get: x => x.grantedBucket, sortValue: x => x.p.timing?.granted ?? null }, { key: 'roles.remaining', label: 'Remaining', get: x => x.remainingBucket, sortValue: x => x.ms }, { key: 'roles.source', label: 'Source', get: x => x.via }];
+    const cols = [{ key: 'roles.role', label: 'Role', get: x => x.p.name }, { key: 'roles.tier', label: 'Tier', get: x => x.p.tierLabel || 'Unclassified', sortValue: x => x.p.tier ?? 9 }, { key: 'roles.type', label: 'Type', get: x => x.type }, { key: 'roles.granted', label: 'Granted', get: x => x.grantedBucket, sortValue: x => x.p.timing?.granted ?? null }, { key: 'roles.remaining', label: 'Remaining', get: x => x.remainingBucket, sortValue: x => x.ms }, { key: 'roles.source', label: 'Source', get: x => x.via }];
     const rs = filtered(all, cols);
-    body.innerHTML = `<div class="panel-heading"><div><h2>Admin roles <span class="count">${countOf(rs.length, all.length)}</span></h2><p>Entra directory roles and Azure RBAC together. Remaining time comes from PIM. Granted filters by age of the grant; Remaining by time left.</p></div></div>` + pimGroupsLine(r.pimGroups) + (all.length ? filterBar(all, cols) : '') + (rs.length ? `<div class="table-wrap"><table class="event-table" data-table-id="access-roles"><thead><tr><th>Role</th><th>Scope</th><th>Type</th><th>Granted</th><th>Remaining</th><th>Source</th><th>Permissions ${tipHtml('Permissions', 'Actions the role definition allows (rolePermissions.allowedResourceActions)', esc)}</th><th>Activation ${tipHtml('Activation', 'PIM activation rules for eligible Entra roles', esc)}</th><th></th></tr></thead><tbody>${rs.map(x => `<tr><td>${esc(x.p.name)}<small>${esc(x.plane)}</small></td><td><code>${esc(x.scope)}</code></td><td>${resultBadge(x.type)}<small>${esc(x.definition)}</small></td><td>${esc(x.granted)}</td><td>${esc(x.remaining)}</td><td>${esc(x.via)}</td><td>${esc(x.p.permissionText || (x.plane === 'Azure' ? 'See Azure portal' : 'Not returned'))}${x.p.permissions?.length ? ` ${tipHtml(`permissions of ${x.p.name || 'this role'}`, x.p.permissions.join('\n'), esc)}` : ''}</td><td>${esc(x.p.activation || (x.type === 'Eligible' ? 'Not returned' : ''))}</td><td>${linkBtn(x.p.link, 'Open')}</td></tr>`).join('')}</tbody></table></div>` : emptyBox(all.length ? 'No roles match these filters. Use Select all to show every role.' : sourceOk('roles') || sourceOk('azure') ? 'No admin roles are assigned to this identity, directly or through groups.' : 'Role sources unavailable or permission missing (Entra roles need RoleManagement.Read.Directory; Azure roles need Connect Azure).'));
+    body.innerHTML = `<div class="panel-heading"><div><h2>Admin roles <span class="count">${countOf(rs.length, all.length)}</span></h2><p>Entra directory roles, Azure RBAC, Intune roles and Defender XDR roles together, read live. Remaining time comes from PIM. Granted filters by age of the grant; Remaining by time left.</p></div></div>` + pimGroupsLine(r.pimGroups) + (all.length ? filterBar(all, cols) : '') + (rs.length ? `<div class="table-wrap"><table class="event-table" data-table-id="access-roles"><thead><tr><th>Role</th><th>Tier ${tipHtml('Tier', 'Enterprise Access Model tier from the actions this role allows. Tier 0 control plane can take over the tenant; Tier 1 manages workloads and devices; Tier 2 is user access. Classification: EntraOps (MIT).', esc)}</th><th>Scope</th><th>Type</th><th>Granted</th><th>Remaining</th><th>Source</th><th>Permissions ${tipHtml('Permissions', 'Actions the role definition allows (rolePermissions.allowedResourceActions)', esc)}</th><th>Activation ${tipHtml('Activation', 'PIM activation rules for eligible Entra roles', esc)}</th><th></th></tr></thead><tbody>${rs.map(x => `<tr><td>${esc(x.p.name)}<small>${esc(x.plane)}</small></td><td>${tierBadge(x.p)}</td><td><code>${esc(x.scope)}</code></td><td>${resultBadge(x.type)}<small>${esc(x.definition)}</small></td><td>${esc(x.granted)}</td><td>${esc(x.remaining)}</td><td>${esc(x.via)}</td><td>${esc(x.p.permissionText || (x.plane === 'Azure' ? 'See Azure portal' : 'Not returned'))}${x.p.permissions?.length ? ` ${tipHtml(`permissions of ${x.p.name || 'this role'}`, x.p.permissions.join('\n'), esc)}` : ''}</td><td>${esc(x.p.activation || (x.type === 'Eligible' ? 'Not returned' : ''))}</td><td>${linkBtn(x.p.link, 'Open')}</td></tr>`).join('')}</tbody></table></div>` : emptyBox(all.length ? 'No roles match these filters. Use Select all to show every role.' : sourceOk('roles') || sourceOk('azure') || sourceOk('intuneRoles') || sourceOk('defenderRoles') ? 'No admin roles are assigned to this identity, directly or through groups.' : 'Role sources unavailable or permission missing (Entra roles need RoleManagement.Read.Directory; Azure roles need Connect Azure).'));
   } else if (state.tab === 'packages') {
     // Read-only entitlement management view: packages held, resources each grants, and pending requests.
     const ap = r.accessPackages || { packages: [], requests: [] };
@@ -415,14 +431,46 @@ function renderAccess() {
 installTabs($('#access-page [role="tablist"]'), key => { state.tab = key; renderAccess(); });
 // ---- Bucket 3: tables loaded when their tab is opened, cached per entity ----
 const b3Help = () => ({ esc, fmtTime, resultBadge, linkBtn, emptyBox, external });
-function renderB3(body) {
-  const key = state.tab, e = state.report.entity, cache = state.b3 && state.b3.id === e.id ? state.b3 : (state.b3 = { id: e.id });
+// key: the table's tab; rerender redraws the page that shows it; shown() says whether that tab is still on screen.
+function renderB3(body, key, rerender, shown) {
+  const e = state.report.entity, cache = state.b3 && state.b3.id === e.id ? state.b3 : (state.b3 = { id: e.id });
   if (!cache[key]) {
     cache[key] = { loading: true };
-    api(b3Url(key, e)).then(d => { cache[key] = { data: d }; }, err => { cache[key] = { error: err.message }; }).finally(() => { if (state.tab === key && state.report?.entity?.id === e.id) renderAccess(); });
+    api(b3Url(key, e)).then(d => { cache[key] = { data: d }; }, err => { cache[key] = { error: err.message }; }).finally(() => { if (shown() && state.report?.entity?.id === e.id) rerender(); });
   }
   body.innerHTML = b3Panel(key, cache[key], b3Help());
 }
+// ---- INVESTIGATE > Logs and Events: Authorization log (app-wide, admins) plus the selected identity's Entra event logs ----
+function renderEvents() {
+  const admin = authzVisible(state.session), key = state.evTab = pickEventsTab(state.evTab, { admin });
+  syncEventsTabs();
+  const onPage = state.view === EVENTS_VIEW, authz = key === 'authz';
+  if (onPage) { writeTab(EVENTS_VIEW, key); $('#main').classList.toggle('events-authz', authz); }
+  const body = $('#events-tab-body');
+  $('#authz-panel').hidden = !authz; body.hidden = authz;
+  guardView('authzView.setActive', () => authzView.setActive(onPage && authz && !deniedRoleFor(EVENTS_VIEW)));
+  const r = state.report;
+  $('#events-portal-links').innerHTML = authz ? '' : accessPortalLinksHtml(key, { tenant: state.session?.activeTenant || r?.entity?.tenant || state.session?.defaultTenant, entity: r?.entity }, { esc });
+  if (authz) return;
+  if (!r || state.loading) {
+    const t = B3_TABS[key];
+    body.innerHTML = `<div class="panel-heading"><div><h2>${esc(t.title)}</h2><p>${esc(t.intro)}</p></div></div>` + (state.loading ? '<p class="muted">Loading</p>' : emptyBox(NO_ENTITY_TEXT));
+    return;
+  }
+  renderB3(body, key, renderEvents, () => state.view === EVENTS_VIEW && state.evTab === key);
+}
+// One tab strip for the page: Sign-ins and Azure activity tabs open their own page under it.
+function syncEventsTabs() {
+  const sel = EVENTS_GROUP.includes(state.view) && state.view !== EVENTS_VIEW ? state.view : state.evTab;
+  $('#events-tab-authz').hidden = !authzVisible(state.session);
+  $$('#events-tabs .tab').forEach(t => { const on = t.dataset.tab === sel; t.classList.toggle('active', on); t.setAttribute('aria-selected', on); });
+  syncTabs($('#events-tabs [role="tablist"]'));
+}
+installTabs($('#events-tabs [role="tablist"]'), key => {
+  const v = tabView(key);
+  if (v === EVENTS_VIEW) state.evTab = key;
+  if (v !== state.view) { state.view = v; applyView(); } else renderEvents();
+});
 function wireWhatIf(body) {
   const run = body.querySelector('#whatif-run'); if (!run) return;
   run.onclick = () => {
@@ -443,36 +491,37 @@ function intuneMissingHtml() {
   return `<div class="inline-empty intune-missing"><p><strong>Intune devices could not be read.</strong> Reading Intune needs an Entra role that can read managed devices (for example Intune Administrator, Global Reader or Security Reader) to be active for you; the app already asks for DeviceManagementManagedDevices.Read.All.</p><p>If that role is eligible for you, activate it in <strong>INVESTIGATE &gt; PIM</strong>, then select Refresh.</p><p><button type="button" class="btn" data-go="pim">Open PIM to activate a role</button></p></div>`;
 }
 // ---- Devices: one card each; policy states load inline ----
+// INVESTIGATE > Devices and MY ACCOUNT > My device share this renderer and deviceFacts, so both show the same fields.
 function renderDevices() {
   const dev = devicePolicies();
   if (!dev.length) { $('#device-cards').innerHTML = (sourceOk('intune') ? emptyBox('No Intune or Entra device for this user.') : intuneMissingHtml()); return; }
-  const intuneRole = roleReason('E360.Intune');
-  $('#device-cards').innerHTML = dev.map((p, i) => {
-    const st = state.deviceStates?.[i];
-    const sync = p.evidence?.lastSyncDateTime ? fmtTime(p.evidence.lastSyncDateTime) : (/^Last synchronized:\s*/i.test(p.detail || '') ? String(p.detail).replace(/^Last synchronized:\s*/i, '') : 'Not returned');
-    const reason = !p.deviceId ? 'No Intune device record for this device' : intuneRole;
-    const states = !st ? '' : st.loading ? '<p class="muted">Loading policy states from Intune</p>' : st.error ? `<p class="error-text">${esc(st.error)}</p>` : st.rows.length ? `${filterBar(st.rows, devCols(i))}<div class="table-wrap"><table class="event-table" data-table-id="device-states"><thead><tr><th>Policy</th><th>Type</th><th>State</th></tr></thead><tbody>${filtered(st.rows, devCols(i)).map(x => `<tr><td>${esc(x.name)}</td><td>${esc(x.kind)}</td><td>${resultBadge(x.state)}</td></tr>`).join('')}</tbody></table></div>` : emptyBox('Intune returned no compliance or configuration policy states for this device.');
-    const ev = p.evidence || {}, os = [ev.operatingSystem, ev.osVersion || ev.operatingSystemVersion].filter(Boolean).join(' ') || 'Not returned';
-    const own = { company: 'Corporate', personal: 'Personal' }[String(ev.managedDeviceOwnerType || p.entra?.deviceOwnership || '').toLowerCase()] || 'Not returned';
-    const intune = p.source === 'intune';
-    const facts = [['Compliance', resultBadge(p.status)], ['Linked as', esc(p.relation || p.assignment || '')], ['Operating system', esc(os)], ['Model', esc([ev.manufacturer, ev.model].filter(Boolean).join(' ') || 'Not returned')], ['Serial number', esc(intune ? ev.serialNumber || 'Not returned' : 'Needs an Intune record')], ['Ownership', esc(own)], ['Encrypted', esc(intune ? (ev.isEncrypted === true ? 'Yes' : ev.isEncrypted === false ? 'No' : 'Not returned') : 'Needs an Intune record')], ['Enrolled', esc(intune ? (ev.enrolledDateTime ? fmtTime(ev.enrolledDateTime) : 'Not returned') : 'Not enrolled')], [intune ? 'Last sync' : 'Last sign-in', esc(intune ? sync : ev.approximateLastSignInDateTime ? fmtTime(ev.approximateLastSignInDateTime) : 'Not returned')], ['Join type', esc(joinTypeLabel(p.trustType))]];
-    const canOpen = p.entraId || p.intuneId;
-    return `<section class="panel device-card"><h3>${esc(p.name)}</h3><dl>${facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join('')}</dl><div class="card-actions"><button type="button" class="btn" data-open-device="${i}" ${canOpen ? '' : 'disabled title="No device ID returned"'}>Open device page</button><button type="button" class="btn" data-states="${i}" ${reason ? `disabled title="${esc(reason)}"` : ''}>${st && !st.loading && !st.error ? 'Hide policy states' : 'Load policy states'}</button>${intune ? linkBtn(p.link, 'Open in Intune') : linkBtn(p.link, 'Open in Entra')}</div><div class="device-states">${states}</div></section>`;
-  }).join('');
-  $$('[data-states]').forEach(b => b.onclick = () => loadDeviceStates(Number(b.dataset.states)));
-  $$('[data-open-device]').forEach(b => b.onclick = () => { const p = devicePolicies()[Number(b.dataset.openDevice)]; openDevice({ id: p.entraId || p.intuneId, type: 'device', name: p.name, entraId: p.entraId || null, intuneId: p.intuneId || null }); });
-  $$('#device-cards .device-states').forEach(el => { const bar = el.querySelector('.msel-bar'); if (!bar) return; wireMultiSelects(bar, state.fx, () => renderDevices()); filtersIntoHeaders(bar, el.querySelector('table')); });
+  renderDeviceCards($('#device-cards'), dev, state.deviceStates ||= {}, 'dev', renderDevices);
 }
-// Per-device policy-state filters (Type, State); keys are per card so devices filter independently.
-function devCols(i) { return [{ key: `dev${i}.kind`, label: 'Type', get: x => x.kind }, { key: `dev${i}.state`, label: 'State', get: x => x.state }]; }
-async function loadDeviceStates(i) {
-  const p = devicePolicies()[i];
-  state.deviceStates ||= {};
-  if (state.deviceStates[i] && !state.deviceStates[i].loading && !state.deviceStates[i].error) { delete state.deviceStates[i]; renderDevices(); return; }
-  state.deviceStates[i] = { loading: true }; renderDevices();
-  try { const r = await api(`/api/intune/device-states?${new URLSearchParams({ id: p.deviceId })}`); state.deviceStates[i] = { rows: r.states || [] }; }
-  catch (err) { state.deviceStates[i] = { error: err.message }; }
-  renderDevices();
+function renderDeviceCards(root, dev, states, prefix, rerender) {
+  const intuneRole = roleReason('E360.Intune');
+  root.innerHTML = dev.map((p, i) => {
+    const st = states[i], cols = devCols(prefix, i);
+    const reason = !p.deviceId ? 'No Intune device record for this device' : intuneRole;
+    const stateRows = !st ? '' : st.loading ? '<p class="muted">Loading policy states from Intune</p>' : st.error ? `<p class="error-text">${esc(st.error)}</p>` : st.rows.length ? `${filterBar(st.rows, cols)}<div class="table-wrap"><table class="event-table" data-table-id="device-states"><thead><tr><th>Policy</th><th>Type</th><th>State</th></tr></thead><tbody>${filtered(st.rows, cols).map(x => `<tr><td>${esc(x.name)}</td><td>${esc(x.kind)}</td><td>${resultBadge(x.state)}</td></tr>`).join('')}</tbody></table></div>` : emptyBox('Intune returned no compliance or configuration policy states for this device.');
+    const facts = deviceFacts(p, { esc, fmtTime, badge: resultBadge });
+    const canOpen = p.entraId || p.intuneId;
+    const entraLink = p.entraId ? entraDeviceLink({ id: p.entraId, deviceId: p.entra?.deviceId || p.azureADDeviceId }) : null;
+    const portalBtns = `${linkBtn(p.intuneId ? intuneDeviceLink(p.intuneId) || p.link : null, 'Open in Intune', p.intuneId ? '' : 'No Intune record for this device')}${linkBtn(entraLink, 'Open in Entra', p.entraId ? '' : 'No Entra object returned for this device')}`;
+    return `<section class="panel device-card"><h3>${esc(p.name)}</h3><dl>${facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join('')}</dl><div class="card-actions"><button type="button" class="btn" data-open-device="${i}" ${canOpen ? '' : 'disabled title="No device ID returned"'}>Open device page</button><button type="button" class="btn" data-states="${i}" ${reason ? `disabled title="${esc(reason)}"` : ''}>${st && !st.loading && !st.error ? 'Hide policy states' : 'Load policy states'}</button>${portalBtns}</div><div class="device-states">${stateRows}</div></section>`;
+  }).join('');
+  root.querySelectorAll('[data-states]').forEach(b => b.onclick = () => loadDeviceStates(dev, states, Number(b.dataset.states), rerender));
+  root.querySelectorAll('[data-open-device]').forEach(b => b.onclick = () => { const p = dev[Number(b.dataset.openDevice)]; openDevice({ id: p.entraId || p.intuneId, type: 'device', name: p.name, entraId: p.entraId || null, intuneId: p.intuneId || null }); });
+  root.querySelectorAll('.device-states').forEach(el => { const bar = el.querySelector('.msel-bar'); if (!bar) return; wireMultiSelects(bar, state.fx, () => rerender()); filtersIntoHeaders(bar, el.querySelector('table')); });
+}
+// Per-device policy-state filters (Type, State); keys are per page and card so devices filter independently.
+function devCols(prefix, i) { return [{ key: `${prefix}${i}.kind`, label: 'Type', get: x => x.kind }, { key: `${prefix}${i}.state`, label: 'State', get: x => x.state }]; }
+async function loadDeviceStates(dev, states, i, rerender) {
+  const p = dev[i];
+  if (states[i] && !states[i].loading && !states[i].error) { delete states[i]; rerender(); return; }
+  states[i] = { loading: true }; rerender();
+  try { const r = await api(`/api/intune/device-states?${new URLSearchParams({ id: p.deviceId })}`); states[i] = { rows: r.states || [] }; }
+  catch (err) { states[i] = { error: err.message }; }
+  rerender();
 }
 // ---- Azure activity: everything except sign-ins ----
 function filteredEvents() {
@@ -498,6 +547,7 @@ function accountCard(a, card) {
   const t = accountCardText(a, fmtTime);
   return card('Account', t.value, t.note, '');
 }
+function tierBadge(p) { const t = p?.tier; return `<span class="tier-badge tier-${t == null ? 'none' : t}">${esc(p?.tierLabel || 'Unclassified')}</span>${p?.tierWhy ? `<small>${esc(p.tierWhy)}</small>` : ''}`; }
 function resultBadge(result) { return `<span class="result ${esc(String(result).toLowerCase().replace(/[^a-z]/g, ''))}">${esc(result)}</span>`; }
 function renderActivity() {
   const s = state.session;
@@ -532,7 +582,7 @@ function renderCoverage() {
 }
 // ---- Page switching ----
 // Breadcrumb: the sidebar section heading above the page's nav button (TENANT, ON-PREM AD, ...).
-const TITLES = { ...NEWHIRE_VIEWS, ...B5_VIEWS, findings: FINDINGS_TITLE, incidents: INCIDENTS_TITLE, 'g-access-report': ['Access report', 'On-demand: who has access to a group, role or user, with PIM and last sign-in. CSV export; nothing stored.'], pim: ['PIM', 'Entra roles, PIM groups and Azure roles this user is eligible for or holds (read-only).'], 'my-pim': ['My PIM', 'Activate or deactivate your eligible Entra roles, PIM groups and Azure roles.'], emergency: ['Emergency access', 'Break-glass accounts: Conditional Access exclusions, last sign-in, roles and alert rules.'], logs: ['Logs', 'Saved KQL and workbooks for Log Analytics workspaces you can read.'], summary: ['Summary', 'Counts for the selected user. Each count opens the page that holds the rows.'], signins: ['Sign-ins', 'Select a sign-in to see why it succeeded, failed or was blocked.'], access: ['Access', 'Conditional Access, admin roles and groups for the selected user.'], devices: ['Devices', 'Intune and Entra devices for the selected user.'], device: ['Device lookup', 'Find a device by name, serial number or ID and see its details and the people who use it.'], activity: ['Azure activity', 'Azure control-plane activity, loaded only on demand.'], health: ['Health checks', 'Intune health run and which sources returned data.'], remediation: ['Remediation results', 'Network connectivity Remediation results per device, as reported to Intune.'], authz: ['Authorization log', 'Allow and deny decisions for Entity 360 features since the app last started.'], 'my-summary': ['My account', 'Your own account, read with your signed-in permissions.'], 'my-signins': ['My sign-ins', 'Your recent sign-ins and the policies Microsoft evaluated.'], 'my-access': ['My access', 'Licenses, groups, authentication methods and Conditional Access for you.'], 'my-device': ['My device', 'Your devices in Entra and Intune, and this computer.'], licenses: ['Licenses', 'Signed-in account first, authorized tenant inventory next.'], billing: ['Billing', 'Authorized billing evidence across connected contexts and scopes.'], deployment: ['Deployment/Onboarding', 'Every step used to bring each machine into Azure Arc, Intune and Defender.'], portals: ['Azure Portals', 'Every Azure and Microsoft 365 admin portal in one place. Links only; each portal checks your access.'], defender: ['Defender', 'Microsoft Defender workloads. Links only; each portal checks your access.'] };
+const TITLES = { ...NEWHIRE_VIEWS, [FEEDBACK_VIEW]: FEEDBACK_TITLE, ...HOWTO_VIEWS, ...B5_VIEWS, findings: FINDINGS_TITLE, incidents: INCIDENTS_TITLE, 'g-access-report': ['Access report', 'On-demand: who has access to a group, role or user, with PIM and last sign-in. CSV export; nothing stored.'], pim: ['PIM', 'Entra roles, PIM groups and Azure roles this user is eligible for or holds (read-only).'], 'my-pim': ['My PIM', 'Activate or deactivate your eligible Entra roles, PIM groups and Azure roles.'], emergency: ['Emergency access', 'Break-glass accounts: Conditional Access exclusions, last sign-in, roles and alert rules.'], logs: ['Logs', 'Saved KQL and workbooks for Log Analytics workspaces you can read.'], summary: ['Summary', 'Counts for the selected user. Each count opens the page that holds the rows.'], signins: ['Sign-ins', 'Select a sign-in to see why it succeeded, failed or was blocked.'], access: ['Access', 'Conditional Access, admin roles and groups for the selected user.'], devices: ['Devices', 'Intune and Entra devices for the selected user.'], device: ['Device lookup', 'Find a device by name, serial number or ID and see its details and the people who use it.'], activity: ['Azure activity', 'Azure control-plane activity, loaded only on demand.'], health: ['Health checks', 'Intune health run and which sources returned data.'], remediation: ['Remediation results', 'Network connectivity Remediation results per device, as reported to Intune.'], events: ['Logs and events', 'What happened: Entity 360 authorization decisions, plus Azure activity, Entra audit, PIM requests, provisioning and sign-ins for the selected user.'], 'my-summary': ['My account', 'Your own account, read with your signed-in permissions.'], 'my-signins': ['My sign-ins', 'Your recent sign-ins and the policies Microsoft evaluated.'], 'my-access': ['My access', 'Licenses, groups, authentication methods and Conditional Access for you.'], 'my-device': ['My device', 'Your devices in Entra and Intune, and this computer.'], licenses: ['Licenses', 'Signed-in account first, authorized tenant inventory next.'], billing: ['Billing', 'Authorized billing evidence across connected contexts and scopes.'], deployment: ['Deployment/Onboarding', 'Every step used to bring each machine into Azure Arc, Intune and Defender.'], portals: ['Azure Portals', 'Every Azure and Microsoft 365 admin portal in one place. Links only; each portal checks your access.'], defender: ['Defender', 'Microsoft Defender workloads. Links only; each portal checks your access.'] };
 // A failing sub-view must never stop navigation (title, highlight and panel switch still happen).
 function guardView(name, fn) { try { fn(); } catch (error) { console.error(`[nav] ${name} failed`, error); } }
 const navSections = installNavSections($('#navigation'), (() => { try { return window.localStorage; } catch { return null; } })());
@@ -540,22 +590,38 @@ const navSections = installNavSections($('#navigation'), (() => { try { return w
 // A 403 with requiredRole turns the current page into the friendly denial panel.
 // Background preloads can 403 too, so a denial is remembered per role and only redraws when it affects the open page.
 const deniedRoles = new Set();
-function showDenied(role) { if (deniedRoles.has(role)) return; deniedRoles.add(role); if (VIEW_ROLES[state.view] === role) applyView(); }
-function deniedRoleFor(v) { return missingRole(state.session, v) || (VIEW_ROLES[v] && deniedRoles.has(VIEW_ROLES[v]) ? VIEW_ROLES[v] : null); }
-// Pages the user lacks a role for stay clickable with a lock, so the denial panel explains how to get access. Authz stays hidden.
+// The Authorization log tab of Logs and Events keeps its own role (E360.Admin, VIEW_ROLES.authz).
+const roleView = v => v === EVENTS_VIEW && state.evTab === 'authz' ? 'authz' : v;
+// The server re-checked roles with Entra and they changed (a PIM group activation reached Entity 360, or one expired):
+// take the new session so the menu locks and any denial card on the open page update at once.
+let rolesRefreshing = null;
+function rolesChanged() {
+  if (rolesRefreshing) return;
+  rolesRefreshing = fetch('/api/session').then(r => r.ok ? r.json() : null).then(s => {
+    if (!s) return;
+    const had = deniedRoleFor(state.view);
+    state.session = s; deniedRoles.clear(); sessionUI(); applyView();
+    if (had && !deniedRoleFor(state.view)) toast('Roles updated. This page is open now.');
+  }).catch(() => {}).finally(() => { rolesRefreshing = null; });
+}
+// While a denial card is showing, ask about once a minute; the server re-checks with Entra every 5 minutes, so a PIM
+// activation opens the page on its own without Check my roles again.
+setInterval(() => { if (state.session && state.session.mode !== 'signedout' && !document.hidden && deniedRoleFor(state.view)) fetch('/api/session').then(r => { if (r.headers.get('X-E360-Roles-Changed')) rolesChanged(); }).catch(() => {}); }, 60000);
+function showDenied(role) { if (deniedRoles.has(role)) return; deniedRoles.add(role); if (VIEW_ROLES[roleView(state.view)] === role) applyView(); }
+function deniedRoleFor(v) { const rv = roleView(v); return missingRole(state.session, rv) || (VIEW_ROLES[rv] && deniedRoles.has(VIEW_ROLES[rv]) ? VIEW_ROLES[rv] : null); }
+// Pages the user lacks a role for stay clickable with a lock, so the denial panel explains how to get access.
 function lockNav() {
-  $$('#navigation [data-view]').forEach(b => { const role = b.dataset.view === 'authz' ? null : missingRole(state.session, b.dataset.view); b.classList.toggle('nav-locked', Boolean(role)); if (role) b.title = `Requires ${role} role. Click to see how to get access.`; else b.removeAttribute('title'); });
+  $$('#navigation [data-view]').forEach(b => { const role = missingRole(state.session, b.dataset.view); b.classList.toggle('nav-locked', Boolean(role)); if (role) b.title = `Requires ${role} role. Click to see how to get access.`; else b.removeAttribute('title'); });
 }
 function applyView() {
-  const authzOk = authzVisible(state.session);
-  $('#navigation [data-view="authz"]').hidden = !authzOk;
-  if (state.view === 'authz' && !authzOk) state.view = 'summary';
   const v = TITLES[state.view] ? state.view : 'summary'; state.view = v;
   writeView(v);
   const entityPage = ENTITY_VIEWS.includes(v), my = MY_VIEWS.includes(v);
   const deniedRole = deniedRoleFor(v), av = deniedRole ? '' : v;
+  $('#events-tabs').hidden = !EVENTS_GROUP.includes(v);
+  if (EVENTS_GROUP.includes(v)) guardView('syncEventsTabs', syncEventsTabs);
   guardView('lockNav', lockNav);
-  const pages = { start: '#start-panel', needs: '#needs-panel', summary: '#summary-page', signins: '#signins-page', access: '#access-page', devices: '#devices-page', device: '#device-lookup-panel', activity: '#activity-page', pim: '#pim-page', health: '#health-page', deployment: '#deployment-panel', portals: '#portals-panel', defender: '#defender-panel', emergency: '#emergency-panel', logs: '#logs-panel', billing: '#billing-panel', licenses: '#license-panel', authz: '#authz-panel', remediation: '#remediation-panel' };
+  const pages = { start: '#start-panel', needs: '#needs-panel', feedback: '#feedback-panel', 'howto-identity': '#howto-identity-panel', summary: '#summary-page', signins: '#signins-page', access: '#access-page', devices: '#devices-page', device: '#device-lookup-panel', activity: '#activity-page', pim: '#pim-page', health: '#health-page', deployment: '#deployment-panel', portals: '#portals-panel', defender: '#defender-panel', emergency: '#emergency-panel', logs: '#logs-panel', billing: '#billing-panel', licenses: '#license-panel', events: '#events-page', remediation: '#remediation-panel' };
   const showEntity = entityPage && state.report && !state.loading;
   for (const [key, sel] of Object.entries(pages)) $(sel).hidden = ENTITY_VIEWS.includes(key) ? !(showEntity && key === v) : key !== v;
   $('#intune-panel').hidden = v !== 'health';
@@ -588,16 +654,17 @@ function applyView() {
   const banner = state.report && !state.loading && (entityPage || v === 'health') ? bannerFor(state.report, v) : '';
   $('#partial-banner').textContent = banner; $('#partial-banner').hidden = !banner;
   guardView('deploymentView.setActive', () => deploymentView.setActive(av === 'deployment'));
-  guardView('authzView.setActive', () => authzView.setActive(av === 'authz'));
+  if (v === EVENTS_VIEW && !deniedRole) guardView('renderEvents', renderEvents); else guardView('authzView.setActive', () => authzView.setActive(false));
   guardView('accessReportView.setActive', () => accessReportView.setActive(av === 'g-access-report'));
   guardView('pimView.setActive', () => pimView.setActive(state.view === 'pim' && Boolean(state.entity)));
   guardView('myPimView.setActive', () => myPimView.setActive(state.view === 'my-pim'));
   guardView('remediationView.setActive', () => remediationView.setActive(av === 'remediation'));
   guardView('deviceView.setActive', () => deviceView.setActive(av === 'device'));
-  guardView('navSections.expandFor', () => navSections.expandFor(state.view));
+  guardView('navSections.expandFor', () => navSections.expandFor(railView(state.view)));
   $('#denied-panel').hidden = !deniedRole;
   if (deniedRole) {
-    $$('#main > section').forEach(el => { el.hidden = el.id !== 'denied-panel'; });
+    // The Logs and Events tab strip stays, so another tab is one click away.
+    $$('#main > section').forEach(el => { el.hidden = el.id !== 'denied-panel' && !(el.id === 'events-tabs' && EVENTS_GROUP.includes(v)); });
     $('#empty-state').hidden = true; $('#partial-banner').hidden = true;
     $('#denied-panel').innerHTML = deniedHtml(deniedRole);
     $$('#denied-panel [data-denied-signin]').forEach(b => { b.onclick = () => location.assign('/auth/login'); });
@@ -608,18 +675,21 @@ function applyView() {
       catch (e) { toast(e.message); } finally { b.disabled = false; }
     }; });
   }
-  $('#main').className = `view-${v}${deniedRole ? ' is-denied' : ''}`;
-  $('#page-title').textContent = TITLES[v][0];
+  $('#main').className = `view-${v}${v === EVENTS_VIEW && state.evTab === 'authz' ? ' events-authz' : ''}${deniedRole ? ' is-denied' : ''}`;
+  $('#page-title').textContent = TITLES[railView(v)][0];
   $('#page-subtitle').textContent = TITLES[v][1];
-  $$('#navigation [data-view]').forEach(b => { b.classList.toggle('active', b.dataset.view === v); if (b.dataset.view === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  const rv = railView(v);
+  $$('#navigation [data-view]').forEach(b => { b.classList.toggle('active', b.dataset.view === rv); if (b.dataset.view === rv) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   if (v === 'activity') renderActivity();
   if (NEWHIRE_VIEWS[v]) newHireUi[v]();
+  if (HOWTO_VIEWS[v]) howtoUi[v]();
+  if (v === FEEDBACK_VIEW) feedbackUi.show();
   applyGates();
   syncHeaderExport();
   if (!deniedRole) autoRunView();
 }
 // The header Export button exports whatever the current page shows.
-const exportTargets = { activity: '#activity-export-proxy', 'my-summary': '#account-export', 'my-signins': '#account-export', 'my-access': '#account-export', 'my-device': '#account-export', health: '#intune-export', licenses: '#license-export', billing: '#billing-export', authz: '#authz-export', remediation: '#rem-export', 'g-access-report': '#ar-export', signins: '#signin-export-proxy' };
+const exportTargets = { activity: '#activity-export-proxy', 'my-summary': '#account-export', 'my-signins': '#account-export', 'my-access': '#account-export', 'my-device': '#account-export', health: '#intune-export', licenses: '#license-export', billing: '#billing-export', remediation: '#rem-export', 'g-access-report': '#ar-export', signins: '#signin-export-proxy' };
 // Export is always enabled. A page with its own export uses it; any other page exports the table it shows (the rows
 // left after its filters, in the browser, nothing stored). With nothing to export, the click says so.
 const EXPORT_TITLE = 'Export what this page shows';
@@ -629,7 +699,8 @@ $('#header-export').onclick = () => {
   const v = state.view;
   if (v === 'activity' && safe(filteredEvents).length) return exportCsv(filteredEvents(), 'activity');
   if (v === 'signins' && safe(signIns).length) return exportCsv(signIns(), 'signins');
-  const t = exportTargets[v] && $(exportTargets[v]); if (t && !t.disabled) return t.click();
+  const target = v === EVENTS_VIEW && state.evTab === 'authz' ? '#authz-export' : exportTargets[v];
+  const t = target && $(target); if (t && !t.disabled) return t.click();
   const table = shownTable(); if (table) return exportTableCsv(table, v);
   toast('Nothing on this page to export yet. Load or run the page first.');
 };
@@ -760,13 +831,22 @@ $('#navigation').onclick = event => {
   if (event.button > 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return; // let the browser open a new tab or window
   event.preventDefault(); state.view = button.dataset.view; applyView();
 };
+// Favorite pages (star by the page title, bar under the top bar) and the Hide menu button.
+installFavorites(document, { onNavigate: v => { if (v !== state.view) { state.view = v; applyView(); } }, toast });
 // Pages live in the URL: open the linked page on load, and follow Back, Forward and edited URLs.
 const isView = v => Boolean(TITLES[v]);
 const linkedView = viewFromHash(linkedHash, isView);
 if (linkedView) state.view = linkedView;
 const linkedTab = tabFromHash(linkedHash);
 if (linkedView === 'access' && linkedTab && document.querySelector(`#access-page .tab[data-tab="${linkedTab}"]`)) state.tab = linkedTab;
-onViewChange(isView, v => { if (v !== state.view) { state.view = v; applyView(); } });
+if (linkedView === EVENTS_VIEW && linkedTab) state.evTab = linkedTab;
+// An old address typed or followed while the app is open is rewritten first (this listener runs before onViewChange's).
+window.addEventListener('hashchange', redirectLegacyHash);
+onViewChange(isView, v => {
+  const tab = v === EVENTS_VIEW ? tabFromHash(location.hash) : null;
+  if (v !== state.view) { if (tab) state.evTab = tab; state.view = v; applyView(); }
+  else if (tab && tab !== state.evTab) { state.evTab = tab; renderEvents(); }
+});
 installMultiSelectDismiss(document, state.fx);
 { let ls = null; try { ls = localStorage; } catch { /* blocked */ } installColumnResize(document, ls || { getItem: () => null, setItem() {}, removeItem() {} }); }
 $('#activity-page-size').onchange = () => { pageSize = Number($('#activity-page-size').value) || DEFAULT_PAGE_SIZE; state.page = 0; renderTimeline(); };
@@ -855,8 +935,9 @@ try {
   else {
     sessionUI(); clearReport();
     try {
-      const back = sessionStorage.getItem('e360resumeView');
+      const saved = sessionStorage.getItem('e360resumeView'), back = RENAMED_VIEWS[saved] || saved;
       sessionStorage.removeItem('e360resumeView');
+      if (RENAMED_TABS[saved]) state.evTab = RENAMED_TABS[saved];
       if (back && state.session.mode === 'live' && TITLES[back]) { state.view = back; applyView(); }
     } catch { /* storage unavailable */ }
     // Nothing auto-loads a demo entity. Live opens the signed-in user; demo (DEMO_MODE=true) waits for a search.

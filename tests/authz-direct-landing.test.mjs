@@ -10,14 +10,14 @@ test('browser: landing directly on authz as Admin shows matching count and clear
   let browser; try { browser = await chromium.launch({ channel: 'msedge' }); } catch { try { browser = await chromium.launch(); } catch { t.skip('no browser available'); return; } }
   const { createApp } = await import('../server/index.mjs');
   let authRequest; const roles = ['E360.Reader', 'E360.Admin'];
-  const account = { homeAccountId: `u.${TENANT}`, localAccountId: '33333333-3333-3333-3333-333333333333', tenantId: TENANT, username: 'aaron@example.test', name: 'Aaron' };
+  const account = { homeAccountId: `u.${TENANT}`, localAccountId: '33333333-3333-3333-3333-333333333333', tenantId: TENANT, username: 'megan@example.test', name: 'Megan' };
   const mock = { getAuthCodeUrl: async o => { authRequest = o; return `http://127.0.0.1:${PORT}/auth/callback?code=${'c'.repeat(20)}&state=${o.state}`; },
     acquireTokenByCode: async () => ({ account, idTokenClaims: { nonce: authRequest.nonce, roles }, accessToken: 'x' }),
     getTokenCache: () => ({ serialize: () => '{}', deserialize() {} }), acquireTokenSilent: async () => ({ accessToken: 'x', account }) };
   const server = createApp({ port: PORT, confidential: true, enforceRoles: true, demoMode: false, createConfidential: () => mock, certificate: () => ({ thumbprint: 'A'.repeat(40), privateKey: 'test' }),
-    apiFetcher: async () => new Response(JSON.stringify({ value: [], id: account.localAccountId, displayName: 'Aaron', userPrincipalName: account.username, accountEnabled: true }), { status: 200, headers: { 'content-type': 'application/json' } }) }).listen(PORT, '127.0.0.1');
+    apiFetcher: async () => new Response(JSON.stringify({ value: [], id: account.localAccountId, displayName: 'Megan', userPrincipalName: account.username, accountEnabled: true }), { status: 200, headers: { 'content-type': 'application/json' } }) }).listen(PORT, '127.0.0.1');
   await new Promise(r => server.once('listening', r));
-  const rows = Array.from({ length: 6 }, (_, i) => ({ time: `2026-10-30T04:5${i}:21.000Z`, user: 'aaron@example.test', path: '/api/billing', role: 'E360.Billing', outcome: i < 2 ? 'denied' : 'allowed' }));
+  const rows = Array.from({ length: 6 }, (_, i) => ({ time: `2026-10-30T04:5${i}:21.000Z`, user: 'megan@example.test', path: '/api/billing', role: 'E360.Billing', outcome: i < 2 ? 'denied' : 'allowed' }));
   try {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } }); await openRail(ctx); await ctx.addInitScript(() => { window.__e360SectionsOpen = true; }); const page = await ctx.newPage(); const errors = []; page.on('pageerror', e => errors.push(e.message));
     await page.route('**/api/authz/log', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ enforced: true, rows }) }));

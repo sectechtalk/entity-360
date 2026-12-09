@@ -39,7 +39,7 @@ test('Device join type from trustType', () => {
   assert.equal(joinTypeLabel('ServerAd'), 'Hybrid joined');
   assert.equal(joinTypeLabel('Workplace'), 'Registered');
   assert.equal(joinTypeLabel(''), 'Join type not returned');
-  assert.match(read('public/account.js'), /Join type: \$\{esc\(joinTypeLabel\(d\.trust\)\)\}/);
+  assert.match(read('public/device-cards.js'), /\['Join type', esc\(join\)\]/); assert.match(read('public/account.js'), /accountDeviceCards\(s\)/);
 });
 
 test('Hosting ingress: open, IP-restricted, internal, unreadable', async () => {

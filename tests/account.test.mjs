@@ -39,7 +39,7 @@ test('self evidence preserves license provisioning, unknown device states, and c
   assert.equal(r.partial, true);
 });
 test('local snapshot validates bounded metadata, removes unknown payloads, and never asserts browser identity', () => {
-  const raw = { schemaVersion: 1, kind: 'entity360-device-snapshot', host: 'DEVICE02', collectedAt: new Date().toISOString(), windowsAccount: 'PC\\user', facts: [{ area: 'Identity', key: 'Account', value: '<script>alert(1)</script>', source: 'local' }], deviceIds: [{ deviceId: id, tenantId: id }], password: 'SECRET' };
+  const raw = { schemaVersion: 1, kind: 'entity360-device-snapshot', host: 'DEVICE02', collectedAt: new Date().toISOString(), windowsAccount: 'PC\\user', facts: [{ area: 'Identity', key: 'Account', value: '<script>alert(1)</script>', source: 'local' }], deviceIds: [{ deviceId: id, tenantId: id }], password: `SECRET` };
   const r = normalizeSnapshot(raw);
   assert.match(r.provenance, /user-supplied/);
   assert.equal(r.password, undefined);

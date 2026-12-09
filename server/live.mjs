@@ -1,3 +1,5 @@
+import { tierRow } from './tiers.mjs';
+import { principalMap, intuneRoles, defenderRoles, INTUNE_RBAC_SCOPE, DEFENDER_RBAC_SCOPE } from './rbac-planes.mjs';
 import { governanceKind } from '../public/group-types.js';
 import { SOURCE, GUID, fail, describeError, odata, queryUrl, entityLink, policyLink, finishReport } from './model.mjs';
 import { searchDevices, ENTRA_DEVICE_SELECT } from './devices.mjs';
@@ -276,6 +278,21 @@ export async function liveReport(api, id, type, range, { tenant, beta = false, a
     await resolveScopes(api, report.policies.filter(p => p.source === 'roles'), report);
     await roleExtras(api, report.policies.filter(p => p.source === 'roles'), report);
   })());
+  // Intune and Defender XDR roles, live through Graph (users only: both are assigned to users or their groups).
+  if (type === 'user') {
+    const principals = principalMap(id, directGroupIds, groupIds, groupNames);
+    tasks.push(run('intuneRoles', () => intuneRoles(api, principals), (rows, source) => {
+      source.coverage = 'Current Intune role assignments';
+      source.note = `Intune assigns roles to Entra groups; each row names the group that matched. Needs ${INTUNE_RBAC_SCOPE} and an Intune role that can read roles.`;
+      report.policies.push(...rows);
+    }, 'Intune role assignments'));
+    if (beta) tasks.push(run('defenderRoles', () => defenderRoles(api, principals), (rows, source) => {
+      source.coverage = 'Current Defender XDR unified RBAC assignments (Graph beta)';
+      source.note = `Defender XDR unified RBAC only. Workloads not moved to unified RBAC keep their own roles, which Graph does not return. Needs ${DEFENDER_RBAC_SCOPE}.`;
+      report.policies.push(...rows);
+    }, 'Defender XDR role assignments'));
+    else report.unavailable.push({ source: 'Defender XDR roles', reason: 'Microsoft Graph returns these only on the beta endpoint. Set ENABLE_GRAPH_BETA=true to read them.' });
+  }
   // Access packages (entitlement management): read-only, user identities only.
   if (type === 'user') tasks.push(run('governance', () => accessPackages(api, id), (rows, source) => {
     source.coverage = 'Current assignments snapshot';
@@ -320,7 +337,7 @@ export async function liveReport(api, id, type, range, { tenant, beta = false, a
     tasks.push(run('directory', async () => ({ rows: [await api.request(`/v1.0/users/${id}?$select=${ACCOUNT_SELECT}`)] }), rows => { report.account = accountState(rows[0]); }, 'account state'));
     // Entra devices this user registered or owns (Device.Read.All). Ones without an Intune record are added after all tasks finish.
     for (const rel of ['registeredDevices', 'ownedDevices']) tasks.push(run('directory', () => api.pages(`/v1.0/users/${id}/${rel}/microsoft.graph.device?$select=${ENTRA_DEVICE_SELECT}`), rows => { for (const d of rows) if (!entraUserDevices.some(x => x.id === d.id)) entraUserDevices.push(d); }, rel === 'registeredDevices' ? 'registered devices' : 'owned devices'));
-    tasks.push(run('intune', () => api.pages(queryUrl(`/v1.0/users/${id}/managedDevices`, { '$select': 'id,deviceName,complianceState,operatingSystem,osVersion,manufacturer,model,serialNumber,isEncrypted,enrolledDateTime,managedDeviceOwnerType,lastSyncDateTime,azureADDeviceId' })), async (rows, source) => {
+    tasks.push(run('intune', () => api.pages(queryUrl(`/v1.0/users/${id}/managedDevices`, { '$select': 'id,deviceName,complianceState,operatingSystem,osVersion,manufacturer,model,serialNumber,isEncrypted,enrolledDateTime,managedDeviceOwnerType,lastSyncDateTime,azureADDeviceId,managementAgent' })), async (rows, source) => {
       source.coverage = 'Current managed device results';
       source.note = 'Devices associated with the user. Per-device compliance and configuration states load only when you open a device (Load policy states).';
       // Join type comes from the Entra device object (Device.Read.All); missing or unreadable stays 'not returned'.
@@ -337,6 +354,7 @@ export async function liveReport(api, id, type, range, { tenant, beta = false, a
   if (azure) tasks.push(collectAzure(api, entity, groupIds, range, run, report));
   if (logs) tasks.push(collectWorkspaceLogs(api, entity, range, workspaceIds, telemetryRoles, run, report));
   await Promise.all(tasks);
+  for (const p of report.policies) tierRow(p);
   if (type === 'user') mergeEntraDevices(report, entraUserDevices);
   delete report.flag;
   report.sources = [...sourceMap.values()];

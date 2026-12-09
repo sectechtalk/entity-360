@@ -16,21 +16,20 @@
   <nav id="navigation" aria-label="Main navigation">
     <button type="button" class="nav-label" aria-expanded="false" data-section="new-hire"><span>NEW HIRE</span><span class="nav-chevron" aria-hidden="true"></span></button>
     <a href="#start" data-view="start" class="nav-item"><span data-nav-icon="graduation-cap"></span>Start here</a>
-    <a href="#needs" data-view="needs" class="nav-item"><span data-nav-icon="compass"></span>What it needs</a>
+    <a href="#needs" data-view="needs" class="nav-item"><span data-nav-icon="compass"></span>Project setup</a>
+    <a href="#feedback" data-view="feedback" class="nav-item"><span data-nav-icon="git-pull-request"></span>Feature requests</a>
     <button type="button" class="nav-label" aria-expanded="false" data-section="investigate"><span>INVESTIGATE</span><span class="nav-chevron" aria-hidden="true"></span></button>
-    <a href="#incidents" data-view="incidents" class="nav-item"><span data-nav-icon="radar"></span>Incidents</a>
     <a href="#summary" data-view="summary" class="nav-item active"><span data-nav-icon="layout-dashboard"></span>Summary</a>
-    <a href="#signins" data-view="signins" class="nav-item"><span data-nav-icon="log-in"></span>Sign-ins</a>
     <a href="#access" data-view="access" class="nav-item"><span data-nav-icon="shield-check"></span>Access</a>
         <a href="#pim" data-view="pim" class="nav-item"><span data-nav-icon="crown"></span>PIM</a>
     <a href="#devices" data-view="devices" class="nav-item"><span data-nav-icon="laptop"></span>Devices</a>
     <a href="#device" data-view="device" class="nav-item"><span data-nav-icon="monitor-dot"></span>Device lookup</a>
-    <a href="#activity" data-view="activity" class="nav-item"><span data-nav-icon="activity"></span>Azure activity</a>
+    <a href="#incidents" data-view="incidents" class="nav-item"><span data-nav-icon="radar"></span>Incidents</a>
     <a href="#health" data-view="health" class="nav-item"><span data-nav-icon="heart-pulse"></span>Health checks</a>
 <a href="#remediation" data-view="remediation" class="nav-item"><span data-nav-icon="wrench"></span>Remediation results</a>
-<a href="#authz" data-view="authz" class="nav-item"><span data-nav-icon="scroll-text"></span>Authorization log</a>
+<a href="#events" data-view="events" class="nav-item"><span data-nav-icon="scroll-text"></span>Logs and events</a>
     <button type="button" class="nav-label" aria-expanded="false" data-section="my-account"><span>MY ACCOUNT</span><span class="nav-chevron" aria-hidden="true"></span></button>
-    <a href="#my-summary" data-view="my-summary" class="nav-item"><span data-nav-icon="circle-user"></span>Summary</a>
+    <a href="#my-summary" data-view="my-summary" class="nav-item"><span data-nav-icon="circle-user"></span>My summary</a>
     <a href="#my-signins" data-view="my-signins" class="nav-item"><span data-nav-icon="fingerprint"></span>My sign-ins</a>
     <a href="#my-access" data-view="my-access" class="nav-item"><span data-nav-icon="key-round"></span>My access</a>
         <a href="#my-pim" data-view="my-pim" class="nav-item"><span data-nav-icon="user-check"></span>My PIM</a>
@@ -43,11 +42,15 @@
     <a href="#defender" data-view="defender" class="nav-item"><span data-nav-icon="shield-alert"></span>Defender</a>
     <a href="#emergency" data-view="emergency" class="nav-item"><span data-nav-icon="siren"></span>Emergency access</a>
     <a href="#logs" data-view="logs" class="nav-item"><span data-nav-icon="file-text"></span>Logs</a>
+    <button type="button" class="nav-label" aria-expanded="false" data-section="how-to"><span>HOW-TO</span><span class="nav-chevron" aria-hidden="true"></span></button>
+    <a href="#howto-identity" data-view="howto-identity" class="nav-item"><span data-nav-icon="book-open"></span>Identity setup</a>
     <button type="button" class="nav-label" aria-expanded="false" data-section="tenant"><span>TENANT</span><span class="nav-chevron" aria-hidden="true"></span></button>
     <a href="#findings" data-view="findings" class="nav-item"><span data-nav-icon="clipboard-list"></span>Security hardening</a>
     <a href="#t-settings" data-view="t-settings" class="nav-item"><span data-nav-icon="settings"></span>Settings</a>
     <a href="#t-domains" data-view="t-domains" class="nav-item"><span data-nav-icon="globe"></span>Domains</a>
     <a href="#t-roles" data-view="t-roles" class="nav-item"><span data-nav-icon="user-cog"></span>Roles</a>
+    <a href="#t-exo-rolegroups" data-view="t-exo-rolegroups" class="nav-item"><span data-nav-icon="at-sign"></span>Exchange role groups</a>
+    <a href="#t-exo-members" data-view="t-exo-members" class="nav-item"><span data-nav-icon="file-badge"></span>Exchange role group members</a>
     <button type="button" class="nav-label" aria-expanded="false" data-section="on-prem-ad"><span>ON-PREM AD</span><span class="nav-chevron" aria-hidden="true"></span></button>
     <a href="#h-sync" data-view="h-sync" class="nav-item"><span data-nav-icon="refresh-cw"></span>Sync health</a>
     <a href="#h-groups" data-view="h-groups" class="nav-item"><span data-nav-icon="users"></span>Groups</a>
@@ -84,6 +87,7 @@
     <div class="page-heading"><div><h1 id="page-title">Summary</h1><p id="page-subtitle"></p></div><div class="heading-actions"><button id="header-export" class="btn" data-why="Nothing on this page to export yet"><span data-icon="download"></span>Export</button><button id="refresh-button" class="btn" data-why="Loading"><span data-icon="refresh"></span>Refresh</button></div></div>
     <div id="notice" class="notice" role="status" hidden></div>
     <div id="partial-banner" class="notice" role="status" hidden></div>
+    <section id="events-tabs" hidden><div class="tabs" role="tablist" aria-label="Logs and events"><button id="events-tab-authz" class="tab" role="tab" data-tab="authz" aria-selected="false" hidden>Authorization log</button><button class="tab" role="tab" data-tab="activity" aria-selected="false">Azure activity</button><button class="tab" role="tab" data-tab="audit" aria-selected="true">Entra audit</button><button class="tab" role="tab" data-tab="pimreq" aria-selected="false">PIM requests</button><button class="tab" role="tab" data-tab="prov" aria-selected="false">Provisioning</button><button class="tab" role="tab" data-tab="signins" aria-selected="false">Sign-ins</button></div></section>
     <div id="loading" class="loading" hidden><span class="spinner"></span><span>Collecting authorized evidence</span></div>
     <div id="empty-state" class="empty-state" hidden><span data-icon="search"></span><h2>Pick a user</h2><p id="empty-reason">No user is selected. Use Change user at the top (press /) to pick a person, application or managed identity.</p><button id="focus-search" class="btn">Change user</button></div>
 
@@ -116,8 +120,12 @@
     </section>
 
     <section id="access-page" class="page" hidden>
-      <div class="tabs" role="tablist" data-tabpanel="access-tabpanel" aria-label="Access"><button class="tab" role="tab" data-tab="packages" aria-selected="false">Access packages</button><button class="tab" role="tab" data-tab="adgroups" aria-selected="false">AD groups</button><button class="tab" role="tab" data-tab="roles" aria-selected="false">Admin roles</button><button class="tab" role="tab" data-tab="au" aria-selected="false">Admin units</button><button id="access-tab-apps" class="tab" role="tab" data-tab="apps" aria-selected="false">App permissions</button><button id="access-tab-sso" class="tab" role="tab" data-tab="sso" aria-selected="false" hidden>App roles and SSO</button><button class="tab" role="tab" data-tab="ca" aria-selected="true">Conditional Access</button><button class="tab" role="tab" data-tab="audit" aria-selected="false">Entra audit</button><button class="tab" role="tab" data-tab="groups" aria-selected="false">Groups</button><button class="tab" role="tab" data-tab="pimreq" aria-selected="false">PIM requests</button><button class="tab" role="tab" data-tab="prov" aria-selected="false">Provisioning</button></div>
+      <div class="tabs" role="tablist" data-tabpanel="access-tabpanel" aria-label="Access"><button class="tab" role="tab" data-tab="packages" aria-selected="false">Access packages</button><button class="tab" role="tab" data-tab="adgroups" aria-selected="false">AD groups</button><button class="tab" role="tab" data-tab="roles" aria-selected="false">Admin roles</button><button class="tab" role="tab" data-tab="au" aria-selected="false">Admin units</button><button id="access-tab-apps" class="tab" role="tab" data-tab="apps" aria-selected="false">App permissions</button><button id="access-tab-sso" class="tab" role="tab" data-tab="sso" aria-selected="false" hidden>App roles and SSO</button><button class="tab" role="tab" data-tab="ca" aria-selected="true">Conditional Access</button><button class="tab" role="tab" data-tab="exo" aria-selected="false">Exchange &amp; Purview</button><button class="tab" role="tab" data-tab="groups" aria-selected="false">Groups</button></div>
       <div id="access-tabpanel" role="tabpanel"><div id="access-portal-links"></div><section class="panel" id="access-tab-body"></section></div>
+    </section>
+
+    <section id="events-page" class="page" hidden>
+      <div id="events-tabpanel" role="tabpanel"><div id="events-portal-links"></div><section class="panel" id="events-tab-body"></section><section id="authz-panel" hidden aria-labelledby="authz-heading"><section class="panel"><div class="panel-heading"><div><h2 id="authz-heading">Authorization log <span id="authz-count" class="count"></span></h2><p id="authz-help"></p><p id="authz-enforced" class="muted"></p><p id="authz-durable" class="muted"></p></div><div class="filter-row"><label>Decision <select id="authz-filter"><option value="all">All</option><option value="allowed">Allowed</option><option value="denied">Denied</option></select></label><button type="button" id="authz-refresh" class="btn">Refresh</button><button type="button" id="authz-export" class="btn" disabled>Export CSV</button></div></div><div class="table-wrap table-scroll" id="authz-table"></div><p id="authz-status" class="panel-footnote"></p></section></section></div>
     </section>
 
     <section id="pim-page" class="page" hidden><div id="pim-page-body"></div></section>
@@ -165,11 +173,13 @@
 <p id="ar-status" class="page-note" aria-live="polite"></p><div id="ar-table"></div><div id="ar-notes"></div></section></section>
     <section id="emergency-panel" hidden><div id="emergency-content" class="panel"></div></section>
     <section id="remediation-panel" hidden aria-labelledby="rem-heading"><section class="panel"><div class="panel-heading"><div><h2 id="rem-heading">Remediation results <span id="rem-count" class="count"></span></h2><p id="rem-help"></p></div><div class="filter-row"><label>Status <select id="rem-filter"><option value="all">All</option><option value="ok">OK</option><option value="problem">Problem</option></select></label><button type="button" id="rem-refresh" class="btn">Refresh</button><button type="button" id="rem-export" class="btn" disabled>Export CSV</button></div></div><div class="table-wrap table-scroll" id="rem-table"></div><p id="rem-status" class="panel-footnote"></p><div id="rem-run-form" hidden></div></section><section class="panel" id="rem-runs-panel" hidden aria-labelledby="rem-runs-heading"><div class="panel-heading"><div><h2 id="rem-runs-heading">Run requests <span id="rem-runs-count" class="count"></span></h2><p id="rem-runs-help"></p></div><div class="filter-row"><button type="button" id="rem-runs-export" class="btn" disabled>Export CSV</button></div></div><div class="table-wrap table-scroll" id="rem-runs-table"></div></section></section>
-<section id="authz-panel" hidden aria-labelledby="authz-heading"><section class="panel"><div class="panel-heading"><div><h2 id="authz-heading">Authorization log <span id="authz-count" class="count"></span></h2><p id="authz-help"></p><p id="authz-enforced" class="muted"></p><p id="authz-durable" class="muted"></p></div><div class="filter-row"><label>Decision <select id="authz-filter"><option value="all">All</option><option value="allowed">Allowed</option><option value="denied">Denied</option></select></label><button type="button" id="authz-refresh" class="btn">Refresh</button><button type="button" id="authz-export" class="btn" disabled>Export CSV</button></div></div><div class="table-wrap table-scroll" id="authz-table"></div><p id="authz-status" class="panel-footnote"></p></section></section>
+
 <section id="logs-panel" hidden><div id="logs-content" class="panel"></div></section>
     <section id="denied-panel" hidden aria-live="polite"></section>
     <section id="start-panel" hidden></section>
     <section id="needs-panel" hidden></section>
+    <section id="feedback-panel" hidden></section>
+    <section id="howto-identity-panel" hidden></section>
     <section id="portals-panel" hidden><div id="portals-list" class="account-grid"></div></section>
     <section id="defender-panel" hidden><div id="defender-events"></div><div id="defender-list" class="account-grid"></div></section>
     <section id="billing-panel" hidden><div class="panel account-controls"><h2>Billing visible to the current principal</h2><div class="account-actions"><button id="billing-connect" class="btn">Connect accounts / Azure</button><label>Window<select id="billing-days"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select></label><button id="billing-run" class="btn">Check billing</button><button id="billing-export" class="btn" data-why="Run this page first; there is nothing to export yet" hidden>Export billing evidence</button></div><p id="billing-status" role="status" aria-live="polite"></p></div><div id="billing-results"></div></section>

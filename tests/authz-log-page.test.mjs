@@ -12,19 +12,22 @@ const rows = [
   { time: '2026-10-29T01:00:00.000Z', user: '=cmd', path: '/api/intune', role: 'E360.Intune', outcome: 'allowed', reason: 'role present', tenant: null, source: 'entity360' },
 ];
 
-test('nav item sits in the Investigate group and the page is registered', () => {
+test('Authorization log is a tab of INVESTIGATE > Logs and Events', () => {
   const html = read('public/index.html'), app = read('public/app.js');
   const nav = html.slice(html.indexOf('>INVESTIGATE<'), html.indexOf('>MY ACCOUNT<'));
-  assert.match(nav, /data-view="authz"[^>]*>.*Authorization log<\/a>/);
-  for (const id of ['authz-panel', 'authz-filter', 'authz-refresh', 'authz-export', 'authz-table', 'authz-help']) assert.match(html, new RegExp(`id="${id}"`));
-  assert.match(app, /authz: \['Authorization log'/);
-  assert.match(app, /authz: '#authz-panel'/);
-  assert.match(app, /authz: '#authz-export'/);
-  assert.match(app, /authzView\.setActive\(a?v === 'authz'\)/);
+  assert.match(nav, /data-view="events"[^>]*>.*Logs and events<\/a>/);
+  assert.doesNotMatch(nav, /data-view="authz"/);
+  assert.match(html.slice(html.indexOf('id="events-tabs"'), html.indexOf('id="loading"')), /data-tab="authz"[^>]*>Authorization log<\/button>/);
+  const page = html.slice(html.indexOf('id="events-page"'), html.indexOf('id="pim-page"'));
+  for (const id of ['authz-panel', 'authz-filter', 'authz-refresh', 'authz-export', 'authz-table', 'authz-help']) assert.match(page, new RegExp(`id="${id}"`));
+  assert.match(app, /events: \['Logs and events'/);
+  assert.match(app, /events: '#events-page'/);
+  assert.match(app, /'#authz-export'/);
+  assert.match(app, /authzView\.setActive\(onPage && authz/);
 });
 
 test('page uses only the shared .btn style, no em dashes, no demo data', () => {
-  const html = read('public/index.html'), seg = html.slice(html.indexOf('id="authz-panel"'), html.indexOf('id="logs-panel"'));
+  const html = read('public/index.html'), seg = html.slice(html.indexOf('id="authz-panel"'), html.indexOf('id="pim-page"'));
   for (const m of seg.matchAll(/<button[^>]*class="([^"]*)"/g)) assert.equal(m[1], 'btn');
   const js = read('public/authz-log.js');
   assert.doesNotMatch(seg + js, /\u2014/);

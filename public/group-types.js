@@ -48,7 +48,7 @@ export function groupLink(r) {
   return GUID.test(r.id || '') ? `https://entra.microsoft.com/#view/Microsoft_AAD_IAM/GroupDetailsMenuBlade/~/Overview/groupId/${r.id}` : ALL_GROUPS_URL;
 }
 // My access merges admin roles into the memberships table ("Group memberships and Role assignments").
-export const ROLE_KINDS = ['Directory role', 'Azure role'];
+export const ROLE_KINDS = ['Directory role', 'Azure role', 'Intune role', 'Defender XDR role'];
 export const ACCESS_MEMBERSHIPS = ['Direct', 'Transitive', 'Active', 'Eligible', 'Permanent'];
 const fmtDuration = ms => { const m = Math.round(Math.abs(ms) / 60000), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60; return d ? `${d}d ${h}h` : h ? `${h}h ${mm}m` : `${mm}m`; };
 const fmtTime = t => `${new Date(t).toLocaleString('en-GB', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' })} UTC`;

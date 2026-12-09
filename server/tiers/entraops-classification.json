@@ -1,0 +1,2593 @@
+{
+"source": "https://github.com/Cloud-Architekt/EntraOps/tree/main/Classification/Templates",
+"license": "MIT, Copyright (c) 2024 Thomas Naunheim (see server/tiers/LICENSE-EntraOps)",
+"fetched": "2026-12-06",
+"systems": {
+"entra": [
+{
+"tier": 0,
+"service": "Agent Identity",
+"scopes": [
+"/*"
+],
+"actions": [
+"microsoft.directory/agentIdentities/appRoleAssignedTo/update",
+"microsoft.directory/agentIdentities/authentication/update",
+"microsoft.directory/agentIdentities/basic/update",
+"microsoft.directory/agentIdentities/create",
+"microsoft.directory/agentIdentities/delete",
+"microsoft.directory/agentIdentities/disable",
+"microsoft.directory/agentIdentities/enable",
+"microsoft.directory/agentIdentities/idJagConfiguration/update",
+"microsoft.directory/agentIdentities/owners/update",
+"microsoft.directory/agentIdentities/tag/update",
+"microsoft.directory/agentIdentityBlueprintPrincipals/appRoleAssignedTo/update",
+"microsoft.directory/agentIdentityBlueprintPrincipals/authentication/update",
+"microsoft.directory/agentIdentityBlueprintPrincipals/basic/update",
+"microsoft.directory/agentIdentityBlueprintPrincipals/create",
+"microsoft.directory/agentIdentityBlueprintPrincipals/delete",
+"microsoft.directory/agentIdentityBlueprintPrincipals/disable",
+"microsoft.directory/agentIdentityBlueprintPrincipals/enable",
+"microsoft.directory/agentIdentityBlueprintPrincipals/idJagConfiguration/update",
+"microsoft.directory/agentIdentityBlueprintPrincipals/owners/update",
+"microsoft.directory/agentIdentityBlueprintPrincipals/tag/update",
+"microsoft.directory/agentIdentityBlueprints/allProperties/update",
+"microsoft.directory/agentIdentityBlueprints/appRoles/update",
+"microsoft.directory/agentIdentityBlueprints/audience/update",
+"microsoft.directory/agentIdentityBlueprints/authentication/update",
+"microsoft.directory/agentIdentityBlueprints/basic/update",
+"microsoft.directory/agentIdentityBlueprints/create",
+"microsoft.directory/agentIdentityBlueprints/credentials/update",
+"microsoft.directory/agentIdentityBlueprints/delete",
+"microsoft.directory/agentIdentityBlueprints/owners/update",
+"microsoft.directory/agentIdentityBlueprints/permissions/update",
+"microsoft.directory/agentIdentityBlueprints/tag/update",
+"microsoft.directory/deletedItems.agentIdentities/delete",
+"microsoft.directory/deletedItems.agentIdentities/restore",
+"microsoft.agentRegistry/allEntities/allProperties/allTasks",
+"microsoft.directory/deletedItems.agentIdentityBlueprintPrincipals/delete",
+"microsoft.directory/deletedItems.agentIdentityBlueprintPrincipals/restore",
+"microsoft.directory/deletedItems.agentIdentityBlueprints/delete",
+"microsoft.directory/deletedItems.agentIdentityBlueprints/restore",
+"microsoft.directory/agentIdentityBlueprints/verification/update"
+]
+},
+{
+"tier": 0,
+"service": "Resource Policy",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.directory/resourcePolicy/assignments/basic/update",
+"microsoft.directory/resourcePolicy/assignments/create",
+"microsoft.directory/resourcePolicy/assignments/delete",
+"microsoft.directory/resourcePolicy/configuration/basic/update",
+"microsoft.directory/resourcePolicy/definitions/basic/update",
+"microsoft.directory/resourcePolicy/definitions/create",
+"microsoft.directory/resourcePolicy/definitions/delete"
+]
+},
+{
+"tier": 0,
+"service": "Tenant Governance",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.directory/tenantGovernance/invitations/create",
+"microsoft.directory/tenantGovernance/invitations/delete",
+"microsoft.directory/tenantGovernance/policyTemplates/allProperties/update",
+"microsoft.directory/tenantGovernance/policyTemplates/create",
+"microsoft.directory/tenantGovernance/policyTemplates/delete",
+"microsoft.directory/tenantGovernance/relatedTenants/refresh",
+"microsoft.directory/tenantGovernance/relationships/allProperties/update",
+"microsoft.directory/tenantGovernance/relationships/create",
+"microsoft.directory/tenantGovernance/requests/allProperties/update",
+"microsoft.directory/tenantGovernance/requests/create",
+"microsoft.directory/tenantGovernance/settings/allProperties/update"
+]
+},
+{
+"tier": 0,
+"service": "Application and Workload Identity",
+"scopes": [
+"/*"
+],
+"actions": [
+"microsoft.directory/adminConsentRequestPolicy/allProperties/allTasks",
+"microsoft.directory/applicationPolicies/basic/update",
+"microsoft.directory/applicationPolicies/create",
+"microsoft.directory/applicationPolicies/delete",
+"microsoft.directory/applicationPolicies/owners/update",
+"microsoft.directory/applications/allProperties/allTasks",
+"microsoft.directory/applications/applicationProxy/update",
+"microsoft.directory/applications/applicationProxyAuthentication/update",
+"microsoft.directory/applications/applicationProxySslCertificate/update",
+"microsoft.directory/applications/applicationProxyUrlSettings/update",
+"microsoft.directory/applications/appRoles/update",
+"microsoft.directory/applications/audience/update",
+"microsoft.directory/applications/authentication/update",
+"microsoft.directory/applications/create",
+"microsoft.directory/applications/credentials/update",
+"microsoft.directory/applications/delete",
+"microsoft.directory/applications/disablement/update",
+"microsoft.directory/applications/extensionProperties/update",
+"microsoft.directory/applications/notes/update",
+"microsoft.directory/applications/owners/update",
+"microsoft.directory/applications/permissions/update",
+"microsoft.directory/applications/tag/update",
+"microsoft.directory/applications/verification/update",
+"microsoft.directory/applicationTemplates/instantiate",
+"microsoft.directory/deletedItems.applications/delete",
+"microsoft.directory/deletedItems.applications/restore",
+"microsoft.directory/oAuth2PermissionGrants/allProperties/allTasks",
+"microsoft.directory/oAuth2PermissionGrants/basic/update",
+"microsoft.directory/oAuth2PermissionGrants/create",
+"microsoft.directory/permissionGrantPolicies/allProperties/update",
+"microsoft.directory/permissionGrantPolicies/basic/update",
+"microsoft.directory/permissionGrantPolicies/create",
+"microsoft.directory/permissionGrantPolicies/delete",
+"microsoft.directory/servicePrincipals/allProperties/allTasks",
+"microsoft.directory/servicePrincipals/appRoleAssignedTo/update",
+"microsoft.directory/servicePrincipals/audience/update",
+"microsoft.directory/servicePrincipals/authentication/update",
+"microsoft.directory/servicePrincipals/create",
+"microsoft.directory/servicePrincipals/credentials/update",
+"microsoft.directory/servicePrincipals/customSecurityAttributes/update",
+"microsoft.directory/servicePrincipals/synchronization.customSecurityAttributes/schema/update",
+"microsoft.directory/servicePrincipals/delete",
+"microsoft.directory/servicePrincipals/enable",
+"microsoft.directory/servicePrincipals/getPasswordSingleSignOnCredentials",
+"microsoft.directory/servicePrincipals/managePasswordSingleSignOnCredentials",
+"microsoft.directory/servicePrincipals/managePermissionGrantsForAll.microsoft-application-admin",
+"microsoft.directory/servicePrincipals/managePermissionGrantsForAll.microsoft-company-admin",
+"microsoft.directory/servicePrincipals/notes/update",
+"microsoft.directory/servicePrincipals/owners/update",
+"microsoft.directory/servicePrincipals/permissions/update",
+"microsoft.directory/servicePrincipals/policies/update",
+"microsoft.directory/servicePrincipals/synchronizationCredentials/manage",
+"microsoft.directory/servicePrincipals/synchronizationJobs/manage",
+"microsoft.directory/servicePrincipals/synchronizationSchema/manage",
+"microsoft.directory/servicePrincipals/tag/update"
+]
+},
+{
+"tier": 0,
+"service": "Authentication",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.directory/customAuthenticationExtensions/allProperties/allTasks",
+"microsoft.directory/domains/federation/update",
+"microsoft.directory/domains/federationConfiguration/basic/update",
+"microsoft.directory/domains/federationConfiguration/create",
+"microsoft.directory/domains/federationConfiguration/delete",
+"microsoft.directory/hybridAuthenticationPolicy/allProperties/allTasks",
+"microsoft.directory/onPasswordSubmitCustomAuthenticationExtension/allProperties/allTasks",
+"microsoft.directory/onPasswordUpdateCustomAuthenticationExtension/allProperties/allTasks",
+"microsoft.directory/organization/strongAuthentication/allTasks",
+"microsoft.directory/passwordHashSync/allProperties/allTasks",
+"microsoft.directory/userCredentialPolicies/basic/update",
+"microsoft.directory/userCredentialPolicies/create",
+"microsoft.directory/userCredentialPolicies/delete",
+"microsoft.directory/userCredentialPolicies/owners/update",
+"microsoft.directory/userCredentialPolicies/tenantDefault/update"
+]
+},
+{
+"tier": 0,
+"service": "Backup and Recovery",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.directory/backup/preview/cancel",
+"microsoft.directory/backup/preview/create",
+"microsoft.directory/backup/recovery/cancel",
+"microsoft.directory/backup/recovery/create",
+"microsoft.directory/backup/standard/read"
+]
+},
+{
+"tier": 0,
+"service": "Cloud Access Security Broker",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.directory/cloudAppSecurity/allProperties/allTasks"
+]
+},
+{
+"tier": 0,
+"service": "Cloud Infrastructure Entitlement Management",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.permissionsManagement/allEntities/allProperties/allTasks"
+]
+},
+{
+"tier": 0,
+"service": "Conditional Access",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.directory/conditionalAccessPolicies/allProperties/allTasks",
+"microsoft.directory/conditionalAccessPolicies/basic/update",
+"microsoft.directory/conditionalAccessPolicies/create",
+"microsoft.directory/conditionalAccessPolicies/delete",
+"microsoft.directory/conditionalAccessPolicies/owners/update",
+"microsoft.directory/conditionalAccessPolicies/tenantDefault/update",
+"microsoft.directory/conditionalAccessPolicyPlans/basic/update",
+"microsoft.directory/conditionalAccessPolicyPlans/create",
+"microsoft.directory/conditionalAccessPolicyPlans/delete",
+"microsoft.directory/crossTenantAccessPolicy/basic/update",
+"microsoft.directory/crossTenantAccessPolicy/default/b2bCollaboration/update",
+"microsoft.directory/crossTenantAccessPolicy/default/b2bDirectConnect/update",
+"microsoft.directory/crossTenantAccessPolicy/default/tenantRestrictions/update",
+"microsoft.directory/crossTenantAccessPolicy/partners/b2bCollaboration/update",
+"microsoft.directory/crossTenantAccessPolicy/partners/b2bDirectConnect/update",
+"microsoft.directory/crossTenantAccessPolicy/partners/delete",
+"microsoft.directory/crossTenantAccessPolicy/partners/identitySynchronization/basic/update",
+"microsoft.directory/crossTenantAccessPolicy/partners/identitySynchronization/create",
+"microsoft.directory/crossTenantAccessPolicy/partners/templates/multiTenantOrganizationIdentitySynchronization/basic/update",
+"microsoft.directory/crossTenantAccessPolicy/partners/templates/multiTenantOrganizationIdentitySynchronization/resetToDefaultSettings",
+"microsoft.directory/crossTenantAccessPolicy/partners/templates/multiTenantOrganizationPartnerConfiguration/basic/update",
+"microsoft.directory/crossTenantAccessPolicy/partners/templates/multiTenantOrganizationPartnerConfiguration/resetToDefaultSettings",
+"microsoft.directory/crossTenantAccessPolicy/partners/tenantRestrictions/update",
+"microsoft.directory/namedLocations/basic/update",
+"microsoft.directory/namedLocations/create",
+"microsoft.directory/namedLocations/delete",
+"microsoft.directory/policies/allProperties/allTasks",
+"microsoft.directory/resourceNamespaces/resourceActions/authenticationContext/update"
+]
+},
+{
+"tier": 0,
+"service": "Cross Tenant Management",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.commerce.tenantRelationships/customerDelegatedAdminPrivileges/allProperties/allTasks"
+]
+},
+{
+"tier": 0,
+"service": "Entitlement Management",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.directory/accessReviews/allProperties/allTasks",
+"microsoft.directory/accessReviews/definitions.applications/allProperties/allTasks",
+"microsoft.directory/accessReviews/definitions.directoryRoles/allProperties/allTasks",
+"microsoft.directory/accessReviews/definitions.entitlementManagement/allProperties/allTasks",
+"microsoft.directory/accessReviews/definitions.groups/allProperties/update",
+"microsoft.directory/accessReviews/definitions.groups/create",
+"microsoft.directory/accessReviews/definitions.groups/delete",
+"microsoft.directory/accessReviews/definitions.groupsAssignableToRoles/allProperties/update",
+"microsoft.directory/accessReviews/definitions.groupsAssignableToRoles/create",
+"microsoft.directory/accessReviews/definitions.groupsAssignableToRoles/delete",
+"microsoft.directory/accessReviews/definitions/allProperties/allTasks",
+"microsoft.directory/entitlementManagement/allProperties/allTasks"
+]
+},
+{
+"tier": 0,
+"service": "External Identities",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.directory/b2cTrustFrameworkKeySet/allProperties/allTasks",
+"microsoft.directory/b2cTrustFrameworkPolicy/allProperties/allTasks",
+"microsoft.directory/b2cUserAttribute/allProperties/allTasks",
+"microsoft.directory/b2cUserFlow/allProperties/allTasks",
+"microsoft.directory/identityProviders/allProperties/allTasks"
+]
+},
+{
+"tier": 0,
+"service": "Global Endpoint Bitlocker Recovery",
+"scopes": [
+"/*"
+],
+"actions": [
+"microsoft.directory/bitlockerKeys/key/read"
+]
+},
+{
+"tier": 0,
+"service": "Global Endpoint Local Admin",
+"scopes": [
+"/*"
+],
+"actions": [
+"microsoft.directory/deviceLocalCredentials/password/read"
+]
+},
+{
+"tier": 0,
+"service": "Global Endpoint Management",
+"scopes": [
+"/*"
+],
+"actions": [
+"microsoft.directory/certificateBasedDeviceAuthConfigurations/create",
+"microsoft.directory/certificateBasedDeviceAuthConfigurations/credentials/update",
+"microsoft.directory/certificateBasedDeviceAuthConfigurations/delete",
+"microsoft.directory/certificateBasedDeviceAuthConfigurations/standard/read",
+"microsoft.directory/deletedItems.devices/delete",
+"microsoft.directory/deletedItems.devices/restore",
+"microsoft.directory/deviceManagementPolicies/basic/update",
+"microsoft.directory/deviceRegistrationPolicy/basic/update",
+"microsoft.directory/devices/allProperties/allTasks",
+"microsoft.directory/devices/basic/update",
+"microsoft.directory/devices/create",
+"microsoft.directory/devices/delete",
+"microsoft.directory/devices/disable",
+"microsoft.directory/devices/enable",
+"microsoft.directory/devices/extensionAttributeSet1/update",
+"microsoft.directory/devices/extensionAttributeSet2/update",
+"microsoft.directory/devices/extensionAttributeSet3/update",
+"microsoft.directory/devices/permissions/update",
+"microsoft.directory/devices/registeredOwners/update",
+"microsoft.directory/devices/registeredUsers/update",
+"microsoft.directory/deviceTemplates/create",
+"microsoft.directory/deviceTemplates/createDeviceFromTemplate",
+"microsoft.directory/deviceTemplates/delete",
+"microsoft.directory/deviceTemplates/deviceInstances/read",
+"microsoft.directory/deviceTemplates/owners/read",
+"microsoft.directory/deviceTemplates/owners/update",
+"microsoft.intune/allEntities/allTasks",
+"microsoft.intune/allEntities/read",
+"microsoft.windows.updatesDeployments/allEntities/allProperties/allTasks"
+]
+},
+{
+"tier": 0,
+"service": "Global Secure Access Management",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.networkAccess/allEntities/allProperties/allTasks"
+]
+},
+{
+"tier": 0,
+"service": "Global Security and Compliance Management",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.azure.customSecurityAttributeDiagnosticSettings/allEntities/allProperties/allTasks",
+"microsoft.office365.protectionCenter/allEntities/allProperties/allTasks",
+"microsoft.office365.protectionCenter/allEntities/basic/update",
+"microsoft.office365.securityComplianceCenter/allEntities/allTasks",
+"microsoft.windows.defenderAdvancedThreatProtection/allEntities/allTasks"
+]
+},
+{
+"tier": 0,
+"service": "Global Agent User Management",
+"scopes": [
+"/*"
+],
+"actions": [
+"microsoft.directory/agentUsers/assignLicense",
+"microsoft.directory/agentUsers/basic/update",
+"microsoft.directory/agentUsers/create",
+"microsoft.directory/agentUsers/delete",
+"microsoft.directory/agentUsers/disable",
+"microsoft.directory/agentUsers/enable",
+"microsoft.directory/agentUsers/invalidateAllRefreshTokens",
+"microsoft.directory/agentUsers/lifeCycleInfo/read",
+"microsoft.directory/agentUsers/lifeCycleInfo/update",
+"microsoft.directory/agentUsers/manager/update",
+"microsoft.directory/agentUsers/photo/update",
+"microsoft.directory/agentUsers/reprocessLicenseAssignment",
+"microsoft.directory/agentUsers/restore",
+"microsoft.directory/agentUsers/revokeSignInSessions",
+"microsoft.directory/agentUsers/sponsors/update",
+"microsoft.directory/agentUsers/usageLocation/update",
+"microsoft.directory/agentUsers/userPrincipalName/update"
+]
+},
+{
+"tier": 0,
+"service": "Global User Management",
+"scopes": [
+"/*"
+],
+"actions": [
+"microsoft.directory/contacts/allProperties/allTasks",
+"microsoft.directory/deletedItems.users/restore",
+"microsoft.directory/users/allProperties/allTasks",
+"microsoft.directory/users/authenticationMethods/basic/update",
+"microsoft.directory/users/authenticationMethods/create",
+"microsoft.directory/users/authenticationMethods/delete",
+"microsoft.directory/users/authorizationInfo/update",
+"microsoft.directory/users/basic/update",
+"microsoft.directory/users/convertExternalToInternalMemberUser",
+"microsoft.directory/users/create",
+"microsoft.directory/users/customSecurityAttributes/update",
+"microsoft.directory/users/delete",
+"microsoft.directory/users/disable",
+"microsoft.directory/users/enable",
+"microsoft.directory/users/invalidateAllRefreshTokens",
+"microsoft.directory/users/manager/update",
+"microsoft.directory/users/password/update",
+"microsoft.directory/users/photo/update",
+"microsoft.directory/users/restore",
+"microsoft.directory/users/sponsors/update",
+"microsoft.directory/users/usageLocation/update",
+"microsoft.directory/users/userPrincipalName/update"
+]
+},
+{
+"tier": 0,
+"service": "Group Management",
+"scopes": [
+"/*"
+],
+"actions": [
+"microsoft.directory/bulkJobs.groups/basic/update",
+"microsoft.directory/bulkJobs.groups/create",
+"microsoft.directory/bulkJobs.groups/standard/read",
+"microsoft.directory/deletedItems.groups/delete",
+"microsoft.directory/deletedItems.groups/restore",
+"microsoft.directory/groups.security/assignedLabels/update",
+"microsoft.directory/groups.security/basic/update",
+"microsoft.directory/groups.security/classification/update",
+"microsoft.directory/groups.security/create",
+"microsoft.directory/groups.security/delete",
+"microsoft.directory/groups.security/dynamicMembershipRule/update",
+"microsoft.directory/groups.security/members/update",
+"microsoft.directory/groups.security/owners/update",
+"microsoft.directory/groups.security/visibility/update",
+"microsoft.directory/groups/assignedLabels/update",
+"microsoft.directory/groups/basic/update",
+"microsoft.directory/groups/classification/update",
+"microsoft.directory/groups/create",
+"microsoft.directory/groups/delete",
+"microsoft.directory/groups/dynamicMembershipRule/update",
+"microsoft.directory/groups/groupType/update",
+"microsoft.directory/groups/members/update",
+"microsoft.directory/groups/onPremWriteBack/update",
+"microsoft.directory/groups/owners/update",
+"microsoft.directory/groups/restore",
+"microsoft.directory/groups/settings/update",
+"microsoft.directory/groups/visibility/update",
+"microsoft.directory/groupSettings/allProperties/allTasks",
+"microsoft.directory/groupSettings/basic/update",
+"microsoft.directory/groupSettings/create",
+"microsoft.directory/groupSettings/delete",
+"microsoft.directory/groupSettingTemplates/allProperties/allTasks"
+]
+},
+{
+"tier": 0,
+"service": "Hybrid Identity Synchronization",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.directory/onPremisesSynchronization/basic/update"
+]
+},
+{
+"tier": 0,
+"service": "Identity Threat Detection and Response",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.azure.advancedThreatProtection/allEntities/allTasks",
+"microsoft.directory/identityProtection/allProperties/allTasks",
+"microsoft.directory/identityProtection/allProperties/update"
+]
+},
+{
+"tier": 0,
+"service": "License Management",
+"scopes": [
+"/*"
+],
+"actions": [
+"microsoft.directory/groups/assignLicense",
+"microsoft.directory/groups/reprocessLicenseAssignment",
+"microsoft.directory/groupsAssignableToRoles/assignLicense",
+"microsoft.directory/groupsAssignableToRoles/reprocessLicenseAssignment",
+"microsoft.directory/users/assignLicense",
+"microsoft.directory/users/reprocessLicenseAssignment"
+]
+},
+{
+"tier": 0,
+"service": "Multi Tenant Management",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.directory/multiTenantOrganization/basic/update",
+"microsoft.directory/multiTenantOrganization/create",
+"microsoft.directory/multiTenantOrganization/joinRequest/organizationDetails/update",
+"microsoft.directory/multiTenantOrganization/tenants/create",
+"microsoft.directory/multiTenantOrganization/tenants/delete",
+"microsoft.directory/multiTenantOrganization/tenants/organizationDetails/update"
+]
+},
+{
+"tier": 0,
+"service": "Private Secure Access",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.directory/connectorGroups/allProperties/update",
+"microsoft.directory/connectorGroups/create",
+"microsoft.directory/connectorGroups/delete",
+"microsoft.directory/connectors/create"
+]
+},
+{
+"tier": 0,
+"service": "Privileged ABAC",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.directory/attributeSets/allProperties/allTasks",
+"microsoft.directory/azureManagedIdentities/customSecurityAttributes/update",
+"microsoft.directory/customSecurityAttributeDefinitions/allProperties/allTasks",
+"microsoft.directory/devices/customSecurityAttributes/update"
+]
+},
+{
+"tier": 0,
+"service": "Privileged IAM",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.directory/contracts/allProperties/allTasks",
+"microsoft.directory/directoryRoles/allProperties/allTasks",
+"microsoft.directory/directoryRoleTemplates/allProperties/allTasks",
+"microsoft.directory/groups/allProperties/allTasks",
+"microsoft.directory/groupsAssignableToRoles/allProperties/update",
+"microsoft.directory/groupsAssignableToRoles/create",
+"microsoft.directory/groupsAssignableToRoles/delete",
+"microsoft.directory/groupsAssignableToRoles/restore",
+"microsoft.directory/privilegedIdentityManagement/allProperties/allTasks",
+"microsoft.directory/roleAssignments/allProperties/allTasks",
+"microsoft.directory/roleDefinitions/allProperties/allTasks",
+"microsoft.directory/scopedRoleMemberships/allProperties/allTasks"
+]
+},
+{
+"tier": 0,
+"service": "Tenant Management",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.directory/administrativeUnits/allProperties/allTasks",
+"microsoft.directory/authorizationPolicy/allProperties/allTasks",
+"microsoft.directory/bulkJobs/basic/update",
+"microsoft.directory/bulkJobs/create",
+"microsoft.directory/deletedItems/delete",
+"microsoft.directory/deletedItems/restore",
+"microsoft.directory/domains/allProperties/allTasks",
+"microsoft.directory/lockbox/requests/update",
+"microsoft.directory/loginOrganizationBranding/allProperties/allTasks",
+"microsoft.directory/organization/allProperties/allTasks",
+"microsoft.directory/organization/basic/update",
+"microsoft.directory/serviceAction/activateService",
+"microsoft.directory/serviceAction/disableDirectoryFeature",
+"microsoft.directory/serviceAction/enableDirectoryFeature"
+]
+},
+{
+"tier": 0,
+"service": "Tenant Policy Management",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.directory/applications/policies/update",
+"microsoft.directory/policies/basic/update",
+"microsoft.directory/policies/create",
+"microsoft.directory/policies/delete",
+"microsoft.directory/policies/owners/update",
+"microsoft.directory/policies/tenantDefault/update",
+"microsoft.directory/servicePrincipalCreationPolicies/basic/update",
+"microsoft.directory/servicePrincipalCreationPolicies/create",
+"microsoft.directory/servicePrincipalCreationPolicies/delete"
+]
+},
+{
+"tier": 0,
+"service": "User Lifecycle and Provisioning Management",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.directory/cloudProvisioning/allProperties/allTasks",
+"microsoft.directory/lifecycleWorkflows/workflows/allProperties/allTasks",
+"microsoft.directory/organization/dirSync/update",
+"microsoft.directory/servicePrincipals/synchronization.cloudTenantToCloudTenant/credentials/manage",
+"microsoft.directory/servicePrincipals/synchronization.cloudTenantToCloudTenant/jobs/manage",
+"microsoft.directory/servicePrincipals/synchronization.cloudTenantToCloudTenant/schema/manage",
+"microsoft.directory/servicePrincipals/synchronization.cloudTenantToExternalSystem/credentials/manage",
+"microsoft.directory/servicePrincipals/synchronization.cloudTenantToExternalSystem/jobs/manage",
+"microsoft.directory/servicePrincipals/synchronization.cloudTenantToExternalSystem/schema/manage"
+]
+},
+{
+"tier": 0,
+"service": "Verified ID",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.directory/verifiableCredentials/configuration/allProperties/update",
+"microsoft.directory/verifiableCredentials/configuration/contracts/allProperties/update",
+"microsoft.directory/verifiableCredentials/configuration/contracts/cards/revoke",
+"microsoft.directory/verifiableCredentials/configuration/contracts/create",
+"microsoft.directory/verifiableCredentials/configuration/create",
+"microsoft.directory/verifiableCredentials/configuration/delete"
+]
+},
+{
+"tier": 1,
+"service": "Application and Workload Identity",
+"scopes": [
+"/*"
+],
+"actions": [
+"microsoft.directory/agentIdentityBlueprints/createAsOwner",
+"microsoft.directory/applications/allProperties/read",
+"microsoft.directory/applications/basic/update",
+"microsoft.directory/oAuth2PermissionGrants/createAsOwner",
+"microsoft.directory/servicePrincipals/allProperties/read",
+"microsoft.directory/servicePrincipals/basic/update",
+"microsoft.directory/servicePrincipals/disable"
+]
+},
+{
+"tier": 1,
+"service": "Azure DevOps",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.azure.devOps/allEntities/allTasks"
+]
+},
+{
+"tier": 1,
+"service": "Business Apps Management",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.flow/allEntities/allTasks",
+"microsoft.powerApps/allEntities/allTasks",
+"microsoft.powerApps.powerBI/allEntities/allTasks"
+]
+},
+{
+"tier": 1,
+"service": "Cloud Infrastructure Entitlement Management",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.permissionsManagement/allEntities/allProperties/read"
+]
+},
+{
+"tier": 1,
+"service": "Cross Tenant Partner Management",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.directory/crossTenantAccessPolicy/allowedCloudEndpoints/update",
+"microsoft.directory/crossTenantAccessPolicy/default/crossCloudMeetings/update",
+"microsoft.directory/crossTenantAccessPolicy/partners/crossCloudMeetings/update",
+"microsoft.directory/crossTenantAccessPolicy/partners/create"
+]
+},
+{
+"tier": 1,
+"service": "Dynamics 365",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.dynamics365/allEntities/allTasks",
+"microsoft.dynamics365.businessCentral/allEntities/allProperties/allTasks"
+]
+},
+{
+"tier": 1,
+"service": "Microsoft 365 Backup",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.backup/exchangeProtectionPolicies/allProperties/allTasks",
+"microsoft.backup/exchangeRestoreSessions/allProperties/allTasks",
+"microsoft.backup/restorePoints/userMailboxes/allProperties/allTasks",
+"microsoft.backup/userMailboxProtectionUnits/allProperties/allTasks",
+"microsoft.backup/userMailboxRestoreArtifacts/allProperties/allTasks",
+"microsoft.backup/oneDriveForBusinessProtectionPolicies/allProperties/allTasks",
+"microsoft.backup/oneDriveForBusinessRestoreSessions/allProperties/allTasks",
+"microsoft.backup/restorePoints/sites/allProperties/allTasks",
+"microsoft.backup/restorePoints/userDrives/allProperties/allTasks",
+"microsoft.backup/sharePointProtectionPolicies/allProperties/allTasks",
+"microsoft.backup/sharePointRestoreSessions/allProperties/allTasks",
+"microsoft.backup/siteProtectionUnits/allProperties/allTasks",
+"microsoft.backup/siteRestoreArtifacts/allProperties/allTasks",
+"microsoft.backup/allEntities/allProperties/allTasks",
+"microsoft.backup/userDriveProtectionUnits/allProperties/allTasks",
+"microsoft.backup/userDriveRestoreArtifacts/allProperties/allTasks",
+"microsoft.backup/allEntities/allProperties/read"
+]
+},
+{
+"tier": 1,
+"service": "Microsoft 365 Billing Management",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.commerce.billing/allEntities/allProperties/allTasks",
+"microsoft.commerce.billing/allEntities/allProperties/read",
+"microsoft.commerce.billing/purchases/standard/read",
+"microsoft.directory/subscribedSkus/allProperties/allTasks"
+]
+},
+{
+"tier": 1,
+"service": "Microsoft 365 Group Management",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.directory/groups.unified/assignedLabels/update",
+"microsoft.directory/groups.unified/basic/update",
+"microsoft.directory/groups.unified/create",
+"microsoft.directory/groups.unified/delete",
+"microsoft.directory/groups.unified/members/update",
+"microsoft.directory/groups.unified/owners/update",
+"microsoft.directory/groups.unified/restore"
+]
+},
+{
+"tier": 1,
+"service": "Microsoft 365 Platform Operations",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.graph.dataConnect/allEntities/allProperties/read",
+"microsoft.graph.dataConnect/allEntities/allProperties/allTasks",
+"microsoft.office365.copilot/allEntities/allProperties/read",
+"microsoft.office365.knowledge/contentUnderstanding/allProperties/allTasks",
+"microsoft.office365.knowledge/contentUnderstanding/analytics/allProperties/read",
+"microsoft.office365.knowledge/knowledgeNetwork/allProperties/allTasks",
+"microsoft.office365.knowledge/knowledgeNetwork/topicVisibility/allProperties/allTasks",
+"microsoft.office365.knowledge/learningSources/allProperties/allTasks",
+"microsoft.office365.migrations/allEntities/allProperties/allTasks",
+"microsoft.office365.network/locations/allProperties/allTasks",
+"microsoft.microsoft365.organizationalData/allEntities/allProperties/allTasks",
+"microsoft.microsoft365.organizationalData/allEntities/allProperties/read",
+"microsoft.office365.organizationalMessages/allEntities/allProperties/allTasks",
+"microsoft.office365.organizationalMessages/allEntities/allProperties/read",
+"microsoft.office365.organizationalMessages/allEntities/allProperties/update",
+"microsoft.office365.usageReports/allEntities/standard/read",
+"microsoft.office365.userCommunication/allEntities/allTasks"
+]
+},
+{
+"tier": 1,
+"service": "Microsoft 365 Support Operations",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.office365.desktopAnalytics/allEntities/allTasks",
+"microsoft.office365.messageCenter/messages/read",
+"microsoft.office365.network/performance/allProperties/read",
+"microsoft.office365.search/content/manage",
+"microsoft.office365.serviceHealth/allEntities/allTasks",
+"microsoft.office365.supportTickets/allEntities/allTasks",
+"microsoft.office365.usageReports/allEntities/allProperties/read",
+"microsoft.office365.webPortal/allEntities/standard/read"
+]
+},
+{
+"tier": 1,
+"service": "Microsoft Copilot",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.office365.copilot/allEntities/allProperties/allTasks"
+]
+},
+{
+"tier": 1,
+"service": "Microsoft Dragon",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.healthPlatform/allEntities/allProperties/allTasks",
+"microsoft.healthPlatform/allEntities/allProperties/read"
+]
+},
+{
+"tier": 1,
+"service": "Microsoft Exchange Online",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.directory/contacts/basic/update",
+"microsoft.directory/contacts/create",
+"microsoft.directory/contacts/delete",
+"microsoft.office365.exchange/allEntities/basic/allTasks",
+"microsoft.office365.exchange/migration/allProperties/allTasks",
+"microsoft.office365.exchange/recipients/allProperties/allTasks"
+]
+},
+{
+"tier": 1,
+"service": "Microsoft Information Protection",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.azure.informationProtection/allEntities/allTasks"
+]
+},
+{
+"tier": 1,
+"service": "Microsoft People",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.peopleAdmin/organization/allProperties/update"
+]
+},
+{
+"tier": 1,
+"service": "Microsoft Places",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.places/allEntities/allProperties/allTasks"
+]
+},
+{
+"tier": 1,
+"service": "Printer Management",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.azure.print/allEntities/allProperties/allTasks",
+"microsoft.azure.print/connectors/allProperties/read",
+"microsoft.azure.print/printers/allProperties/read",
+"microsoft.azure.print/printers/basic/update",
+"microsoft.azure.print/printers/register",
+"microsoft.azure.print/printers/unregister"
+]
+},
+{
+"tier": 1,
+"service": "Security and Compliance",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.directory/auditLogs/allProperties/read",
+"microsoft.directory/auditLogs/standard/read",
+"microsoft.directory/customSecurityAttributeAuditLogs/allProperties/read",
+"microsoft.directory/identityProtection/allProperties/read",
+"microsoft.directory/provisioningLogs/allProperties/read",
+"microsoft.directory/signInReports/allProperties/read",
+"microsoft.networkAccess/trafficLogs/standard/read",
+"microsoft.office365.complianceManager/allEntities/allTasks",
+"microsoft.office365.lockbox/allEntities/allTasks",
+"microsoft.office365.protectionCenter/allEntities/allProperties/read",
+"microsoft.office365.protectionCenter/allEntities/standard/read",
+"microsoft.office365.protectionCenter/attackSimulator/payload/allProperties/allTasks",
+"microsoft.office365.protectionCenter/attackSimulator/payload/allProperties/read",
+"microsoft.office365.protectionCenter/attackSimulator/reports/allProperties/read",
+"microsoft.office365.protectionCenter/attackSimulator/simulation/allProperties/allTasks",
+"microsoft.office365.protectionCenter/attackSimulator/simulation/allProperties/read",
+"microsoft.office365.protectionCenter/sensitivityLabels/allProperties/read",
+"microsoft.office365.securityComplianceCenter/allEntities/read",
+"microsoft.windows.updatesDeployments/allEntities/allProperties/read"
+]
+},
+{
+"tier": 1,
+"service": "Microsoft SharePoint",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.office365.sharePoint/allEntities/allTasks",
+"microsoft.office365.sharePointAdvancedManagement/allEntities/allProperties/allTasks",
+"microsoft.office365.fileStorageContainers/allEntities/allProperties/read",
+"microsoft.office365.fileStorageContainers/allEntities/allProperties/allTasks"
+]
+},
+{
+"tier": 1,
+"service": "Support and Service Health",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.azure.serviceHealth/allEntities/allTasks",
+"microsoft.azure.supportTickets/allEntities/allTasks",
+"microsoft.office365.messageCenter/securityMessages/read"
+]
+},
+{
+"tier": 1,
+"service": "User Hardware Management",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.hardware.support/shippingAddress/allProperties/allTasks",
+"microsoft.hardware.support/shippingAddress/allProperties/read",
+"microsoft.hardware.support/shippingStatus/allProperties/read",
+"microsoft.hardware.support/warrantyClaims/allProperties/allTasks",
+"microsoft.hardware.support/warrantyClaims/allProperties/read",
+"microsoft.hardware.support/warrantyClaims/createAsOwner"
+]
+},
+{
+"tier": 1,
+"service": "User Virtual Endpoint Management",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.cloudPC/allEntities/allProperties/allTasks",
+"microsoft.cloudPC/allEntities/allProperties/read",
+"microsoft.edge/allEntities/allProperties/allTasks"
+]
+},
+{
+"tier": 1,
+"service": "Teams",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.office365.skypeForBusiness/allEntities/allTasks",
+"microsoft.teams/allEntities/allProperties/allTasks",
+"microsoft.teams/allEntities/allProperties/read",
+"microsoft.directory/externalUserProfiles/basic/update",
+"microsoft.directory/externalUserProfiles/delete",
+"microsoft.teams/callQuality/allProperties/read",
+"microsoft.teams/callQuality/standard/read",
+"microsoft.teams/devices/standard/read",
+"microsoft.teams/meetings/allProperties/allTasks",
+"microsoft.teams/policies/externalAccessPolicy/allTasks",
+"microsoft.teams/voice/allProperties/allTasks",
+"microsoft.directory/pendingExternalUserProfiles/basic/update",
+"microsoft.directory/pendingExternalUserProfiles/create",
+"microsoft.directory/pendingExternalUserProfiles/delete"
+]
+},
+{
+"tier": 1,
+"service": "ABAC (Reader)",
+"scopes": [
+"/*"
+],
+"actions": [
+"microsoft.directory/attributeSets/allProperties/read",
+"microsoft.directory/customSecurityAttributeDefinitions/allProperties/read",
+"microsoft.directory/devices/customSecurityAttributes/read",
+"microsoft.directory/servicePrincipals/customSecurityAttributes/read",
+"microsoft.directory/servicePrincipals/synchronization.customSecurityAttributes/schema/read",
+"microsoft.directory/users/customSecurityAttributes/read"
+]
+},
+{
+"tier": 1,
+"service": "Tenant Configuration (Reader)",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.agentRegistry/allEntities/allProperties/read",
+"microsoft.directory/accessReviews/allProperties/read",
+"microsoft.directory/accessReviews/definitions.applications/allProperties/read",
+"microsoft.directory/accessReviews/definitions.directoryRoles/allProperties/read",
+"microsoft.directory/accessReviews/definitions.groups/allProperties/read",
+"microsoft.directory/accessReviews/definitions/allProperties/read",
+"microsoft.directory/adminConsentRequestPolicy/allProperties/read",
+"microsoft.directory/administrativeUnits/allProperties/read",
+"microsoft.directory/appConsent/appConsentRequests/allProperties/read",
+"microsoft.directory/applicationPolicies/owners/read",
+"microsoft.directory/applicationPolicies/policyAppliedTo/read",
+"microsoft.directory/applications/applicationProxy/read",
+"microsoft.directory/applications/synchronization/standard/read",
+"microsoft.directory/azureManagedIdentities/customSecurityAttributes/read",
+"microsoft.directory/bulkJobs/standard/read",
+"microsoft.directory/cloudAppSecurity/allProperties/read",
+"microsoft.directory/conditionalAccessPolicies/allProperties/read",
+"microsoft.directory/conditionalAccessPolicies/owners/read",
+"microsoft.directory/conditionalAccessPolicies/policyAppliedTo/read",
+"microsoft.directory/conditionalAccessPolicies/standard/read",
+"microsoft.directory/connectorGroups/allProperties/read",
+"microsoft.directory/connectors/allProperties/read",
+"microsoft.directory/contacts/allProperties/read",
+"microsoft.directory/crossTenantAccessPolicy/default/standard/read",
+"microsoft.directory/crossTenantAccessPolicy/partners/identitySynchronization/standard/read",
+"microsoft.directory/crossTenantAccessPolicy/partners/standard/read",
+"microsoft.directory/crossTenantAccessPolicy/partners/templates/multiTenantOrganizationIdentitySynchronization/standard/read",
+"microsoft.directory/crossTenantAccessPolicy/partners/templates/multiTenantOrganizationPartnerConfiguration/standard/read",
+"microsoft.directory/crossTenantAccessPolicy/standard/read",
+"microsoft.directory/customAuthenticationExtensions/allProperties/read",
+"microsoft.directory/deviceLocalCredentials/standard/read",
+"microsoft.directory/deviceManagementPolicies/standard/read",
+"microsoft.directory/deviceRegistrationPolicy/standard/read",
+"microsoft.directory/devices/allProperties/read",
+"microsoft.directory/directoryRoles/allProperties/read",
+"microsoft.directory/domains/allProperties/read",
+"microsoft.directory/domains/federationConfiguration/standard/read",
+"microsoft.directory/entitlementManagement/allProperties/read",
+"microsoft.directory/externalUserProfiles/standard/read",
+"microsoft.directory/groups/allProperties/read",
+"microsoft.directory/groups/hiddenMembers/read",
+"microsoft.directory/groups/settings/read",
+"microsoft.directory/groupSettings/allProperties/read",
+"microsoft.directory/groupSettings/standard/read",
+"microsoft.directory/groupSettingTemplates/allProperties/read",
+"microsoft.directory/groupSettingTemplates/standard/read",
+"microsoft.directory/lifecycleWorkflows/workflows/allProperties/read",
+"microsoft.directory/loginOrganizationBranding/allProperties/read",
+"microsoft.directory/multiTenantOrganization/joinRequest/standard/read",
+"microsoft.directory/multiTenantOrganization/tenants/organizationDetails/read",
+"microsoft.directory/namedLocations/standard/read",
+"microsoft.directory/oAuth2PermissionGrants/allProperties/read",
+"microsoft.directory/onPremisesSynchronization/standard/read",
+"microsoft.directory/organization/allProperties/read",
+"microsoft.directory/organization/strongAuthentication/read",
+"microsoft.directory/organization/trustedCAsForPasswordlessAuth/read",
+"microsoft.directory/pendingExternalUserProfiles/standard/read",
+"microsoft.directory/permissionGrantPolicies/allProperties/read",
+"microsoft.directory/permissionGrantPolicies/standard/read",
+"microsoft.directory/policies/allProperties/read",
+"microsoft.directory/privilegedIdentityManagement/allProperties/read",
+"microsoft.directory/resourcePolicy/assignments/standard/read",
+"microsoft.directory/resourcePolicy/configuration/standard/read",
+"microsoft.directory/resourcePolicy/definitions/standard/read",
+"microsoft.directory/resourcePolicy/evaluateAssignedPolicies",
+"microsoft.directory/resourcePolicy/evaluatePolicy",
+"microsoft.directory/roleAssignments/allProperties/read",
+"microsoft.directory/roleDefinitions/allProperties/read",
+"microsoft.directory/scopedRoleMemberships/allProperties/read",
+"microsoft.directory/serviceAction/getAvailableExtentionProperties",
+"microsoft.directory/servicePrincipalCreationPolicies/standard/read",
+"microsoft.directory/servicePrincipals/synchronization/standard/read",
+"microsoft.directory/subscribedSkus/allProperties/read",
+"microsoft.directory/userCredentialPolicies/owners/read",
+"microsoft.directory/userCredentialPolicies/policyAppliedTo/read",
+"microsoft.directory/userCredentialPolicies/standard/read",
+"microsoft.directory/users/allProperties/read",
+"microsoft.directory/users/authenticationMethods/standard/read",
+"microsoft.directory/users/authenticationMethods/standard/restrictedRead",
+"microsoft.directory/users/lifeCycleInfo/read",
+"microsoft.directory/verifiableCredentials/configuration/allProperties/read",
+"microsoft.directory/verifiableCredentials/configuration/contracts/allProperties/read",
+"microsoft.directory/verifiableCredentials/configuration/contracts/cards/allProperties/read",
+"microsoft.edge/allEntities/allProperties/read",
+"microsoft.insights/allEntities/allProperties/read",
+"microsoft.insights/reports/allProperties/read",
+"microsoft.networkAccess/allEntities/allProperties/read",
+"microsoft.directory/agentIdentities/allProperties/read",
+"microsoft.directory/agentIdentityBlueprintPrincipals/allProperties/read",
+"microsoft.directory/agentIdentityBlueprints/allProperties/read",
+"microsoft.directory/tenantGovernance/invitations/standard/read",
+"microsoft.directory/tenantGovernance/policyTemplates/standard/read",
+"microsoft.directory/tenantGovernance/relatedTenants/standard/read",
+"microsoft.directory/tenantGovernance/relationships/standard/read",
+"microsoft.directory/tenantGovernance/requests/standard/read",
+"microsoft.directory/tenantGovernance/settings/standard/read"
+]
+},
+{
+"tier": 1,
+"service": "Virtual Visits",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.virtualVisits/allEntities/allProperties/allTasks",
+"microsoft.virtualVisits/allEntities/allProperties/read"
+]
+},
+{
+"tier": 1,
+"service": "Microsoft Viva",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.insights/allEntities/allProperties/allTasks",
+"microsoft.insights/programs/allProperties/update",
+"microsoft.insights/queries/allProperties/allTasks",
+"microsoft.viva.glint/allEntities/allProperties/allTasks",
+"microsoft.viva.glint/allEntities/allProperties/read",
+"microsoft.viva.goals/allEntities/allProperties/allTasks",
+"microsoft.viva.goals/allEntities/allProperties/read",
+"microsoft.viva.pulse/allEntities/allProperties/allTasks",
+"microsoft.viva.pulse/allEntities/allProperties/read"
+]
+},
+{
+"tier": 1,
+"service": "Yammer",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.office365.yammer/allEntities/allProperties/allTasks",
+"microsoft.office365.yammer/allEntities/allProperties/read"
+]
+},
+{
+"tier": 2,
+"service": "Default member",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.directory/administrativeUnits/members/read",
+"microsoft.directory/administrativeUnits/standard/read",
+"microsoft.directory/agentIdentities/createAsOwner",
+"microsoft.directory/agentIdentities/standard/read",
+"microsoft.directory/agentIdentityBlueprintPrincipals/createAsOwner",
+"microsoft.directory/agentIdentityBlueprintPrincipals/standard/read",
+"microsoft.directory/agentIdentityBlueprints/standard/read",
+"microsoft.directory/applicationPolicies/standard/read",
+"microsoft.directory/applications/owners/read",
+"microsoft.directory/applications/policies/read",
+"microsoft.directory/applications/standard/read",
+"microsoft.directory/authorizationPolicy/standard/read",
+"microsoft.directory/contacts/memberOf/read",
+"microsoft.directory/contacts/standard/read",
+"microsoft.directory/contracts/standard/read",
+"microsoft.directory/devices/memberOf/read",
+"microsoft.directory/devices/registeredOwners/read",
+"microsoft.directory/devices/registeredUsers/read",
+"microsoft.directory/devices/standard/read",
+"microsoft.directory/directoryRoles/eligibleMembers/read",
+"microsoft.directory/directoryRoles/members/read",
+"microsoft.directory/directoryRoles/standard/read",
+"microsoft.directory/directoryRoleTemplates/allProperties/read",
+"microsoft.directory/domains/standard/read",
+"microsoft.directory/groups/appRoleAssignments/read",
+"microsoft.directory/groups/memberOf/read",
+"microsoft.directory/groups/members/read",
+"microsoft.directory/groups/owners/read",
+"microsoft.directory/groups/standard/read",
+"microsoft.directory/multiTenantOrganization/standard/read",
+"microsoft.directory/multiTenantOrganization/tenants/standard/read",
+"microsoft.directory/oAuth2PermissionGrants/standard/read",
+"microsoft.directory/organization/standard/read",
+"microsoft.directory/policies/owners/read",
+"microsoft.directory/policies/policyAppliedTo/read",
+"microsoft.directory/policies/standard/read",
+"microsoft.directory/roleAssignments/standard/read",
+"microsoft.directory/roleDefinitions/standard/read",
+"microsoft.directory/servicePrincipals/appRoleAssignedTo/read",
+"microsoft.directory/servicePrincipals/appRoleAssignments/read",
+"microsoft.directory/servicePrincipals/authentication/read",
+"microsoft.directory/servicePrincipals/memberOf/read",
+"microsoft.directory/servicePrincipals/oAuth2PermissionGrants/read",
+"microsoft.directory/servicePrincipals/ownedObjects/read",
+"microsoft.directory/servicePrincipals/owners/read",
+"microsoft.directory/servicePrincipals/policies/read",
+"microsoft.directory/servicePrincipals/standard/read",
+"microsoft.directory/subscribedSkus/standard/read",
+"microsoft.directory/tenantManagement/tenants/create",
+"microsoft.directory/users/activateServicePlan",
+"microsoft.directory/users/appRoleAssignments/read",
+"microsoft.directory/users/deviceForResourceAccount/read",
+"microsoft.directory/users/directReports/read",
+"microsoft.directory/users/invitedBy/read",
+"microsoft.directory/users/licenseDetails/read",
+"microsoft.directory/users/manager/read",
+"microsoft.directory/users/memberOf/read",
+"microsoft.directory/users/oAuth2PermissionGrants/read",
+"microsoft.directory/users/ownedDevices/read",
+"microsoft.directory/users/ownedObjects/read",
+"microsoft.directory/users/photo/read",
+"microsoft.directory/users/registeredDevices/read",
+"microsoft.directory/users/scopedRoleMemberOf/read",
+"microsoft.directory/users/sponsorOf/read",
+"microsoft.directory/users/sponsors/read",
+"microsoft.directory/users/standard/read",
+"microsoft.people/users/photo/read",
+"microsoft.people/users/photo/update",
+"microsoft.peopleAdmin/organization/allProperties/read"
+]
+},
+{
+"tier": 2,
+"service": "Extended member",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.directory/applicationPolicies/createAsOwner",
+"microsoft.directory/applications/createAsOwner",
+"microsoft.directory/groups.security/createAsOwner",
+"microsoft.directory/groups.unified/createAsOwner",
+"microsoft.directory/groups/createAsOwner",
+"microsoft.directory/servicePrincipals/createAsOwner"
+]
+},
+{
+"tier": 2,
+"service": "External Identities",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.directory/users/inviteGuest"
+]
+},
+{
+"tier": 2,
+"service": "Guest user",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.directory/applications/owners/limitedRead",
+"microsoft.directory/applications/policies/limitedRead",
+"microsoft.directory/applications/standard/limitedRead",
+"microsoft.directory/domains/standard/read",
+"microsoft.directory/groups/appRoleAssignments/limitedRead",
+"microsoft.directory/groups/memberOf/limitedRead",
+"microsoft.directory/groups/members/limitedRead",
+"microsoft.directory/groups/owners/limitedRead",
+"microsoft.directory/groups/settings/limitedRead",
+"microsoft.directory/groups/standard/limitedRead",
+"microsoft.directory/multiTenantOrganization/standard/read",
+"microsoft.directory/multiTenantOrganization/tenants/standard/read",
+"microsoft.directory/organization/basicProfile/read",
+"microsoft.directory/servicePrincipals/appRoleAssignedTo/limitedRead",
+"microsoft.directory/servicePrincipals/appRoleAssignments/limitedRead",
+"microsoft.directory/servicePrincipals/memberOf/limitedRead",
+"microsoft.directory/servicePrincipals/oAuth2PermissionGrants/limitedRead",
+"microsoft.directory/servicePrincipals/ownedObjects/limitedRead",
+"microsoft.directory/servicePrincipals/owners/limitedRead",
+"microsoft.directory/servicePrincipals/policies/limitedRead",
+"microsoft.directory/servicePrincipals/standard/limitedRead",
+"microsoft.directory/users/guestBasicProfile/limitedRead"
+]
+}
+],
+"intune": [
+{
+"tier": 0,
+"service": "Privileged IAM",
+"scopes": [
+"/"
+],
+"actions": [
+"Microsoft.Intune/Roles/Assign",
+"Microsoft.Intune/Roles/Create",
+"Microsoft.Intune/Roles/Delete",
+"Microsoft.Intune/Roles/Update"
+]
+},
+{
+"tier": 0,
+"service": "Multi Admin Approval Management",
+"scopes": [
+"/"
+],
+"actions": [
+"Microsoft.Intune/MultiAdminApproval/CreateAccessPolicy",
+"Microsoft.Intune/MultiAdminApproval/DeleteAccessPolicy",
+"Microsoft.Intune/MultiAdminApproval/UpdateAccessPolicy"
+]
+},
+{
+"tier": 0,
+"service": "Global Application Management",
+"scopes": [
+"/"
+],
+"actions": [
+"Microsoft.Intune/ManagedApps/Assign",
+"Microsoft.Intune/ManagedApps/Create",
+"Microsoft.Intune/ManagedApps/Delete",
+"Microsoft.Intune/ManagedApps/Update",
+"Microsoft.Intune/ManagedApps/Wipe",
+"Microsoft.Intune/MicrosoftStoreForBusiness/Modify"
+]
+},
+{
+"tier": 0,
+"service": "Global Certificate Management",
+"scopes": [
+"/"
+],
+"actions": [
+"Microsoft.Intune/CertificateConnector/Modify",
+"Microsoft.Intune/WindowsEnterpriseCertificate/Modify"
+]
+},
+{
+"tier": 0,
+"service": "Global Endpoint Management",
+"scopes": [
+"/"
+],
+"actions": [
+"Microsoft.Intune/MultiAdminApproval/ApprovalForMultiAdminApproval",
+"Microsoft.Intune/AdminTasks/Create",
+"Microsoft.Intune/AdminTasks/Delete",
+"Microsoft.Intune/AdminTasks/Update",
+"Microsoft.Intune/AssignmentFilter/Create",
+"Microsoft.Intune/AssignmentFilter/Delete",
+"Microsoft.Intune/AssignmentFilter/Update",
+"Microsoft.Intune/CloudAttach/ApplicationActions",
+"Microsoft.Intune/CloudAttach/Applications",
+"Microsoft.Intune/CloudAttach/ClientDetails",
+"Microsoft.Intune/CloudAttach/CMPivot",
+"Microsoft.Intune/CloudAttach/Collections",
+"Microsoft.Intune/CloudAttach/EnrollNow",
+"Microsoft.Intune/CloudAttach/ResourceExplorer",
+"Microsoft.Intune/CloudAttach/ScriptActions",
+"Microsoft.Intune/CloudAttach/Scripts",
+"Microsoft.Intune/CloudAttach/SoftwareUpdates",
+"Microsoft.Intune/CloudAttach/Timeline",
+"Microsoft.Intune/DeploymentPlans/Create",
+"Microsoft.Intune/DeploymentPlans/Delete",
+"Microsoft.Intune/DeploymentPlans/Update",
+"Microsoft.Intune/EndpointAnalytics/Create",
+"Microsoft.Intune/EndpointAnalytics/Delete",
+"Microsoft.Intune/EndpointAnalytics/Update",
+"Microsoft.Intune/ManagedDevices/Delete",
+"Microsoft.Intune/ManagedDevices/SetPrimaryUser",
+"Microsoft.Intune/ManagedDevices/Update",
+"Microsoft.Intune/ManagedDevices/ViewReports",
+"Microsoft.Intune/OrganizationalMessages/Assign",
+"Microsoft.Intune/OrganizationalMessages/Create",
+"Microsoft.Intune/OrganizationalMessages/Delete",
+"Microsoft.Intune/OrganizationalMessages/Update",
+"Microsoft.Intune/OrganizationalMessages/UpdateControl",
+"Microsoft.Intune/PolicySets/Assign",
+"Microsoft.Intune/PolicySets/Create",
+"Microsoft.Intune/PolicySets/Delete",
+"Microsoft.Intune/PolicySets/Update",
+"Microsoft.Intune/QuietTimePolicies/Assign",
+"Microsoft.Intune/QuietTimePolicies/Create",
+"Microsoft.Intune/QuietTimePolicies/Delete",
+"Microsoft.Intune/QuietTimePolicies/Update",
+"Microsoft.Intune/Recovery/Assign",
+"Microsoft.Intune/Recovery/Create",
+"Microsoft.Intune/Recovery/Delete",
+"Microsoft.Intune/Recovery/Update",
+"Microsoft.Intune/WindowsOSRecovery/Assign",
+"Microsoft.Intune/WindowsOSRecovery/Create",
+"Microsoft.Intune/WindowsOSRecovery/Delete",
+"Microsoft.Intune/WindowsOSRecovery/Update"
+]
+},
+{
+"tier": 0,
+"service": "Global Endpoint Protection Management",
+"scopes": [
+"/"
+],
+"actions": [
+"Microsoft.Intune/ASRPolicy/Assign",
+"Microsoft.Intune/ASRPolicy/Create",
+"Microsoft.Intune/ASRPolicy/Delete",
+"Microsoft.Intune/ASRPolicy/Update",
+"Microsoft.Intune/EDRPolicy/Assign",
+"Microsoft.Intune/EDRPolicy/Create",
+"Microsoft.Intune/EDRPolicy/Delete",
+"Microsoft.Intune/EDRPolicy/Update",
+"Microsoft.Intune/ShieldingExclusions/Assign",
+"Microsoft.Intune/ShieldingExclusions/Create",
+"Microsoft.Intune/ShieldingExclusions/Delete",
+"Microsoft.Intune/ShieldingExclusions/Update"
+]
+},
+{
+"tier": 0,
+"service": "Global Endpoint Security Management",
+"scopes": [
+"/"
+],
+"actions": [
+"Microsoft.Intune/AppControlPolicy/Assign",
+"Microsoft.Intune/AppControlPolicy/Create",
+"Microsoft.Intune/AppControlPolicy/Delete",
+"Microsoft.Intune/AppControlPolicy/Update",
+"Microsoft.Intune/SecurityBaselines/Assign",
+"Microsoft.Intune/SecurityBaselines/Create",
+"Microsoft.Intune/SecurityBaselines/Delete",
+"Microsoft.Intune/SecurityBaselines/Update",
+"Microsoft.Intune/SecurityTasks/Update"
+]
+},
+{
+"tier": 0,
+"service": "Global Threat Defense Management",
+"scopes": [
+"/"
+],
+"actions": [
+"Microsoft.Intune/MobileThreatDefense/Modify"
+]
+},
+{
+"tier": 0,
+"service": "Global Endpoint Policy Management",
+"scopes": [
+"/"
+],
+"actions": [
+"Microsoft.Intune/DeviceCompliancePolices/Assign",
+"Microsoft.Intune/DeviceCompliancePolices/Create",
+"Microsoft.Intune/DeviceCompliancePolices/Delete",
+"Microsoft.Intune/DeviceCompliancePolices/Update",
+"Microsoft.Intune/DeviceConfigurations/Assign",
+"Microsoft.Intune/DeviceConfigurations/Create",
+"Microsoft.Intune/DeviceConfigurations/Delete",
+"Microsoft.Intune/DeviceConfigurations/Update"
+]
+},
+{
+"tier": 0,
+"service": "Global Device Enrollment Management",
+"scopes": [
+"/"
+],
+"actions": [
+"Microsoft.Intune/AppleDeviceSerialNumbers/Create",
+"Microsoft.Intune/AppleDeviceSerialNumbers/Delete",
+"Microsoft.Intune/AppleDeviceSerialNumbers/Update",
+"Microsoft.Intune/CorporateDeviceIdentifiers/Create",
+"Microsoft.Intune/CorporateDeviceIdentifiers/Delete",
+"Microsoft.Intune/CorporateDeviceIdentifiers/Update",
+"Microsoft.Intune/DeviceEnrollmentManagers/Update",
+"Microsoft.Intune/EnrollmentProfiles/EnrollmentTimeMembershipAssign",
+"Microsoft.Intune/EnrollmentProgramToken/Create",
+"Microsoft.Intune/EnrollmentProgramToken/Delete",
+"Microsoft.Intune/EnrollmentProgramToken/Update"
+]
+},
+{
+"tier": 0,
+"service": "Global Apple Enrollment Management",
+"scopes": [
+"/"
+],
+"actions": [
+"Microsoft.Intune/AppleEnrollmentProfiles/Assign",
+"Microsoft.Intune/AppleEnrollmentProfiles/Create",
+"Microsoft.Intune/AppleEnrollmentProfiles/Delete",
+"Microsoft.Intune/AppleEnrollmentProfiles/Update"
+]
+},
+{
+"tier": 0,
+"service": "Global Mobile Device Management",
+"scopes": [
+"/"
+],
+"actions": [
+"Microsoft.Intune/MobileApps/Assign",
+"Microsoft.Intune/MobileApps/Create",
+"Microsoft.Intune/MobileApps/Delete",
+"Microsoft.Intune/MobileApps/Relate",
+"Microsoft.Intune/MobileApps/Update"
+]
+},
+{
+"tier": 0,
+"service": "Global Android Sync Management",
+"scopes": [
+"/"
+],
+"actions": [
+"Microsoft.Intune/AndroidSync/UpdateApps",
+"Microsoft.Intune/AndroidSync/UpdateEnrollmentProfiles",
+"Microsoft.Intune/AndroidSync/UpdateOnboarding"
+]
+},
+{
+"tier": 0,
+"service": "Global EPM Policy Management",
+"scopes": [
+"/"
+],
+"actions": [
+"Microsoft.Intune/EpmPolicy/Assign",
+"Microsoft.Intune/EpmPolicy/Create",
+"Microsoft.Intune/EpmPolicy/Delete",
+"Microsoft.Intune/EpmPolicy/ModifyElevationRequests",
+"Microsoft.Intune/EpmPolicy/Update"
+]
+},
+{
+"tier": 0,
+"service": "Global Remote Assistance",
+"scopes": [
+"/"
+],
+"actions": [
+"Microsoft.Intune/RemoteAssistance/Update",
+"Microsoft.Intune/RemoteAssistanceApp/Elevation",
+"Microsoft.Intune/RemoteAssistanceApp/TakeFullControl",
+"Microsoft.Intune/RemoteAssistanceApp/Unattended",
+"Microsoft.Intune/RemoteAssistanceApp/ViewScreen",
+"Microsoft.Intune/RemoteTasks/ActivateDeviceEsim",
+"Microsoft.Intune/RemoteTasks/CancelEnhancedLogCollection",
+"Microsoft.Intune/RemoteTasks/ChangeAssignments",
+"Microsoft.Intune/RemoteTasks/CleanPC",
+"Microsoft.Intune/RemoteTasks/ConfigurationManagerAction",
+"Microsoft.Intune/RemoteTasks/CustomNotification",
+"Microsoft.Intune/RemoteTasks/DeviceLogs",
+"Microsoft.Intune/RemoteTasks/DisableLostMode",
+"Microsoft.Intune/RemoteTasks/EnableLostMode",
+"Microsoft.Intune/RemoteTasks/EnableWindowsIntuneAgent",
+"Microsoft.Intune/RemoteTasks/GetFileVaultKey",
+"Microsoft.Intune/RemoteTasks/InitiateDeviceAttestation",
+"Microsoft.Intune/RemoteTasks/InitiateMDMKeyRecovery",
+"Microsoft.Intune/RemoteTasks/LocateDevice",
+"Microsoft.Intune/RemoteTasks/ManageSharedDeviceUsers",
+"Microsoft.Intune/RemoteTasks/OnDemandProactiveRemediation",
+"Microsoft.Intune/RemoteTasks/PlayLostModeSound",
+"Microsoft.Intune/RemoteTasks/RebootNow",
+"Microsoft.Intune/RemoteTasks/RemoveDeviceEsim",
+"Microsoft.Intune/RemoteTasks/RemoteLock",
+"Microsoft.Intune/RemoteTasks/RequestRemoteAssistance",
+"Microsoft.Intune/RemoteTasks/ResetPasscode",
+"Microsoft.Intune/RemoteTasks/RestoreManagedHomeScreen",
+"Microsoft.Intune/RemoteTasks/TemporarilySuspendManagedHomeScreen",
+"Microsoft.Intune/RemoteTasks/Retire",
+"Microsoft.Intune/RemoteTasks/RevokeAppleVppLicenses",
+"Microsoft.Intune/RemoteTasks/RotateBitLockerKeys",
+"Microsoft.Intune/RemoteTasks/RotateFileVaultKey",
+"Microsoft.Intune/RemoteTasks/SetDeviceName",
+"Microsoft.Intune/RemoteTasks/ShutDown",
+"Microsoft.Intune/RemoteTasks/SyncDevice",
+"Microsoft.Intune/RemoteTasks/TriggerEnhancedLogCollection",
+"Microsoft.Intune/RemoteTasks/UpdateDeviceAccount",
+"Microsoft.Intune/RemoteTasks/WindowsDefender",
+"Microsoft.Intune/RemoteTasks/Wipe"
+]
+},
+{
+"tier": 0,
+"service": "Organization Management",
+"scopes": [
+"/"
+],
+"actions": [
+"Microsoft.Intune/Organization/Create",
+"Microsoft.Intune/Organization/Delete",
+"Microsoft.Intune/Organization/Update"
+]
+},
+{
+"tier": 1,
+"service": "Endpoint Customization",
+"scopes": [
+"/"
+],
+"actions": [
+"Microsoft.Intune/Customization/Assign",
+"Microsoft.Intune/Customization/Create",
+"Microsoft.Intune/Customization/Delete",
+"Microsoft.Intune/Customization/Update",
+"Microsoft.Intune/TermsAndConditions/Assign",
+"Microsoft.Intune/TermsAndConditions/Create",
+"Microsoft.Intune/TermsAndConditions/Delete",
+"Microsoft.Intune/TermsAndConditions/Update"
+]
+},
+{
+"tier": 2,
+"service": "Intune Configuration (Reader)",
+"scopes": [
+"/"
+],
+"actions": [
+"Microsoft.Intune/AdminTasks/Read",
+"Microsoft.Intune/AndroidFota/Read",
+"Microsoft.Intune/AndroidSync/Read",
+"Microsoft.Intune/AppControlPolicy/Read",
+"Microsoft.Intune/AppControlPolicy/ViewReports",
+"Microsoft.Intune/AppleDeviceSerialNumbers/Read",
+"Microsoft.Intune/AppleEnrollmentProfiles/Read",
+"Microsoft.Intune/ASRPolicy/Read",
+"Microsoft.Intune/ASRPolicy/ViewReports",
+"Microsoft.Intune/AssignmentFilter/Read",
+"Microsoft.Intune/Audit/Read",
+"Microsoft.Intune/CertificateConnector/Read",
+"Microsoft.Intune/CorporateDeviceIdentifiers/Read",
+"Microsoft.Intune/Customization/Read",
+"Microsoft.Intune/DerivedCredentials/Read",
+"Microsoft.Intune/DeploymentPlans/Read",
+"Microsoft.Intune/DeviceCompliancePolices/Read",
+"Microsoft.Intune/DeviceConfigurations/Read",
+"Microsoft.Intune/DeviceConfigurations/ViewReports",
+"Microsoft.Intune/DeviceCompliancePolices/ViewReports",
+"Microsoft.Intune/DeviceEnrollmentManagers/Read",
+"Microsoft.Intune/EDRPolicy/Read",
+"Microsoft.Intune/EDRPolicy/ViewReports",
+"Microsoft.Intune/EndpointAnalytics/Read",
+"Microsoft.Intune/EndpointProtection/Read",
+"Microsoft.Intune/EnrollmentProgramToken/Read",
+"Microsoft.Intune/EpmPolicy/Read",
+"Microsoft.Intune/EpmPolicy/ViewElevationRequests",
+"Microsoft.Intune/EpmPolicy/ViewReports",
+"Microsoft.Intune/ManagedApps/Read",
+"Microsoft.Intune/ManagedDevices/Read",
+"Microsoft.Intune/MicrosoftDefenderATP/Read",
+"Microsoft.Intune/MicrosoftStoreForBusiness/Read",
+"Microsoft.Intune/MobileApps/Read",
+"Microsoft.Intune/MobileApps/ViewReports",
+"Microsoft.Intune/MobileThreatDefense/Read",
+"Microsoft.Intune/MultiAdminApproval/ReadAccessPolicy",
+"Microsoft.Intune/Organization/Read",
+"Microsoft.Intune/OrganizationalMessages/Read",
+"Microsoft.Intune/PartnerDeviceManagement/Read",
+"Microsoft.Intune/PolicySets/Read",
+"Microsoft.Intune/QuietTimePolicies/Read",
+"Microsoft.Intune/QuietTimePolicies/ViewReports",
+"Microsoft.Intune/Recovery/Read",
+"Microsoft.Intune/Recovery/ViewReports",
+"Microsoft.Intune/RemoteAssistance/Read",
+"Microsoft.Intune/RemoteAssistance/ViewReports",
+"Microsoft.Intune/Reports/Read",
+"Microsoft.Intune/Roles/Read",
+"Microsoft.Intune/SecurityBaselines/Read",
+"Microsoft.Intune/SecurityTasks/Read",
+"Microsoft.Intune/ServiceNow/ViewIncidents",
+"Microsoft.Intune/ShieldingExclusions/Read",
+"Microsoft.Intune/ShieldingExclusions/ViewReports",
+"Microsoft.Intune/TelecomExpenses/Read",
+"Microsoft.Intune/TermsAndConditions/Read",
+"Microsoft.Intune/WindowsEnterpriseCertificate/Read",
+"Microsoft.Intune/WindowsOSRecovery/Read"
+]
+}
+],
+"defender": [
+{
+"tier": 0,
+"service": "Global Security and Compliance Management",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.xdr/configuration/*/manage",
+"microsoft.xdr/configuration/security/*/manage",
+"microsoft.xdr/configuration/security/core/manage",
+"microsoft.xdr/configuration/system/manage",
+"microsoft.xdr/secops/*/manage",
+"microsoft.xdr/dataops/*/manage",
+"microsoft.xdr/dataops/datamanagement/data/manage"
+]
+},
+{
+"tier": 0,
+"service": "Global Security Posture Management",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.xdr/securityposture/*/manage",
+"microsoft.xdr/securityposture/posturemanagement/*/manage",
+"microsoft.xdr/securityposture/posturemanagement/applicationhandling/manage",
+"microsoft.xdr/securityposture/posturemanagement/baselineassessmentprofiles/manage",
+"microsoft.xdr/securityposture/posturemanagement/exceptionhandling/manage",
+"microsoft.xdr/securityposture/posturemanagement/remediationhandling/manage",
+"microsoft.xdr/securityposture/posturemanagement/securescore/manage"
+]
+},
+{
+"tier": 0,
+"service": "Global Security Response",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.xdr/secops/securitydata/filecollection/manage",
+"microsoft.xdr/secops/securitydata/liveresponse-advanced/manage",
+"microsoft.xdr/secops/securitydata/liveresponse-basic/manage"
+]
+},
+{
+"tier": 0,
+"service": "Global Alert Management",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.xdr/secops/securitydata/alerts/manage"
+]
+},
+{
+"tier": 0,
+"service": "Privileged IAM",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.xdr/configuration/authorization/manage"
+]
+},
+{
+"tier": 1,
+"service": "Global Security and Compliance Reporting",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.xdr/configuration/*/read",
+"microsoft.xdr/configuration/authorization/read",
+"microsoft.xdr/configuration/security/*/read",
+"microsoft.xdr/secops/*/read",
+"microsoft.xdr/secops/securitydata/*/read",
+"microsoft.xdr/secops/securitydata/basics/read",
+"microsoft.xdr/secops/securitydata/copilot/read",
+"microsoft.xdr/securityposture/*/read",
+"microsoft.xdr/securityposture/posturemanagement/*/read",
+"microsoft.xdr/securityposture/posturemanagement/vulnerabilitymanagement/read"
+]
+},
+{
+"tier": 1,
+"service": "Global Exchange Online Protection",
+"scopes": [
+"/"
+],
+"actions": [
+"microsoft.xdr/secops/securitydata/emailadvancedactions/manage",
+"microsoft.xdr/secops/securitydata/emailquarantine/manage",
+"microsoft.xdr/secops/securitydata/response/manage",
+"microsoft.xdr/secops/rawdata/emailcontent/read",
+"microsoft.xdr/secops/rawdata/quarantineemailcontent/read"
+]
+}
+],
+"governance": [
+{
+"tier": 0,
+"service": "Entitlement Management",
+"scopes": [
+"/AccessPackageCatalog/*"
+],
+"actions": [
+"microsoft.entitlementManagement/allEntities/allTasks",
+"microsoft.entitlementManagement/AccessPackageCatalog/AccessPackage/allTasks",
+"microsoft.entitlementManagement/AccessPackageCatalog/AccessPackage/GrantRequests/allTasks",
+"microsoft.entitlementManagement/AccessPackageCatalog/AccessPackage/Grants/allTasks"
+]
+},
+{
+"tier": 1,
+"service": "Entitlement Management",
+"scopes": [
+"/",
+"/AccessPackageCatalog/*"
+],
+"actions": [
+"microsoft.entitlementManagement/AccessPackageCatalog/Create",
+"microsoft.entitlementManagement/AccessPackageCatalog/allEntities/Read",
+"microsoft.entitlementManagement/allEntities/Read",
+"microsoft.entitlementManagement/ConnectedOrganization/allTasks"
+]
+}
+],
+"azure": [
+{
+"tier": 0,
+"service": "Authorization",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.Authorization/*/write",
+"Microsoft.Authorization/*/delete",
+"Microsoft.Authorization/elevateAccess/action",
+"Microsoft.Authorization/classicAdministrators/write",
+"Microsoft.Authorization/classicAdministrators/delete",
+"Microsoft.Authorization/roleAssignments/write",
+"Microsoft.Authorization/roleAssignments/delete",
+"Microsoft.Authorization/roleDefinitions/write",
+"Microsoft.Authorization/roleDefinitions/delete",
+"Microsoft.Authorization/denyAssignments/write",
+"Microsoft.Authorization/denyAssignments/delete",
+"Microsoft.Authorization/roleAssignmentScheduleRequests/write",
+"Microsoft.Authorization/roleEligibilityScheduleRequests/write",
+"Microsoft.Authorization/roleManagementPolicies/write",
+"Microsoft.Authorization/roleManagementPolicyAssignments/write",
+"Microsoft.Authorization/roleManagementPolicyAssignments/delete"
+]
+},
+{
+"tier": 0,
+"service": "Resource Locks",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.Authorization/locks/write",
+"Microsoft.Authorization/locks/delete"
+]
+},
+{
+"tier": 0,
+"service": "Azure Policy",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.Authorization/policyAssignments/write",
+"Microsoft.Authorization/policyAssignments/delete",
+"Microsoft.Authorization/policyDefinitions/write",
+"Microsoft.Authorization/policyDefinitions/delete",
+"Microsoft.Authorization/policySetDefinitions/write",
+"Microsoft.Authorization/policySetDefinitions/delete",
+"Microsoft.Authorization/policyExemptions/write",
+"Microsoft.Authorization/policyExemptions/delete"
+]
+},
+{
+"tier": 0,
+"service": "Management Groups",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.Management/managementGroups/write",
+"Microsoft.Management/managementGroups/delete",
+"Microsoft.Management/managementGroups/subscriptions/write",
+"Microsoft.Management/managementGroups/subscriptions/delete",
+"Microsoft.Management/managementGroups/settings/write",
+"Microsoft.Management/managementGroups/settings/delete"
+]
+},
+{
+"tier": 0,
+"service": "Subscription Management",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.Subscription/*/write",
+"Microsoft.Subscription/*/delete",
+"Microsoft.Subscription/aliases/write",
+"Microsoft.Subscription/aliases/delete",
+"Microsoft.Subscription/rename/action",
+"Microsoft.Subscription/cancel/action",
+"Microsoft.Subscription/enable/action",
+"Microsoft.Subscription/changeTenant/action",
+"Microsoft.Subscription/acceptOwnership/action",
+"Microsoft.Resources/subscriptions/providers/write",
+"Microsoft.Resources/tenants/register/action"
+]
+},
+{
+"tier": 0,
+"service": "Billing",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.Billing/*/write",
+"Microsoft.Billing/*/delete",
+"Microsoft.Billing/billingAccounts/write",
+"Microsoft.Billing/billingAccounts/billingProfiles/write",
+"Microsoft.Billing/billingAccounts/createBillingRoleAssignment/action",
+"Microsoft.Billing/billingAccounts/billingRoleAssignments/write",
+"Microsoft.Billing/billingAccounts/billingRoleAssignments/delete"
+]
+},
+{
+"tier": 0,
+"service": "Azure Lighthouse",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.ManagedServices/*/write",
+"Microsoft.ManagedServices/*/delete",
+"Microsoft.ManagedServices/registrationDefinitions/write",
+"Microsoft.ManagedServices/registrationAssignments/write",
+"Microsoft.ManagedServices/registrationAssignments/delete"
+]
+},
+{
+"tier": 0,
+"service": "Blueprints",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.Blueprint/blueprints/write",
+"Microsoft.Blueprint/blueprints/delete",
+"Microsoft.Blueprint/blueprintAssignments/write",
+"Microsoft.Blueprint/blueprintAssignments/delete"
+]
+},
+{
+"tier": 0,
+"service": "Managed Identity",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.ManagedIdentity/userAssignedIdentities/write",
+"Microsoft.ManagedIdentity/userAssignedIdentities/delete",
+"Microsoft.ManagedIdentity/userAssignedIdentities/assign/action",
+"Microsoft.ManagedIdentity/userAssignedIdentities/*/assign/action",
+"Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/write",
+"Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/delete"
+]
+},
+{
+"tier": 1,
+"service": "Authorization - Request Cancellation",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.Authorization/roleAssignmentScheduleRequests/cancel/action",
+"Microsoft.Authorization/roleEligibilityScheduleRequests/cancel/action"
+]
+},
+{
+"tier": 1,
+"service": "Reservations and Capacity",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.Capacity/*/write",
+"Microsoft.Capacity/*/delete",
+"Microsoft.Capacity/reservationorders/write",
+"Microsoft.Capacity/reservationorders/reservations/write"
+]
+},
+{
+"tier": 1,
+"service": "Custom Providers",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.CustomProviders/resourceProviders/write",
+"Microsoft.CustomProviders/resourceProviders/delete"
+]
+},
+{
+"tier": 1,
+"service": "Key Vault",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.KeyVault/vaults/write",
+"Microsoft.KeyVault/vaults/delete",
+"Microsoft.KeyVault/vaults/accessPolicies/write",
+"Microsoft.KeyVault/locations/deletedVaults/purge/action",
+"Microsoft.KeyVault/managedHSMs/write",
+"Microsoft.KeyVault/managedHSMs/delete"
+]
+},
+{
+"tier": 1,
+"service": "Key Vault Data Access",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.KeyVault/vaults/secrets/write",
+"Microsoft.KeyVault/vaults/secrets/read",
+"Microsoft.KeyVault/vaults/keys/read",
+"Microsoft.KeyVault/vaults/secrets/getSecret/action",
+"Microsoft.KeyVault/vaults/keys/encrypt/action",
+"Microsoft.KeyVault/vaults/keys/decrypt/action",
+"Microsoft.KeyVault/vaults/keys/sign/action",
+"Microsoft.KeyVault/vaults/keys/unwrap/action",
+"Microsoft.KeyVault/managedHSMs/keys/read",
+"Microsoft.KeyVault/managedHSMs/keys/decrypt/action",
+"Microsoft.KeyVault/vaults/*",
+"Microsoft.KeyVault/managedHSMs/*"
+]
+},
+{
+"tier": 1,
+"service": "Secret and Key Listing",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.Storage/storageAccounts/listkeys/action",
+"Microsoft.Storage/storageAccounts/listAccountSas/action",
+"Microsoft.Storage/storageAccounts/listServiceSas/action",
+"Microsoft.Storage/storageAccounts/regeneratekey/action",
+"Microsoft.DocumentDB/databaseAccounts/listKeys/action",
+"Microsoft.DocumentDB/databaseAccounts/readonlykeys/action",
+"Microsoft.DocumentDB/databaseAccounts/regenerateKey/action",
+"Microsoft.Web/sites/config/list/action",
+"Microsoft.Web/sites/publishxml/action",
+"Microsoft.Web/sites/publish/action",
+"Microsoft.Web/sites/host/listkeys/action",
+"Microsoft.Web/sites/functions/listkeys/action",
+"Microsoft.ContainerRegistry/registries/listCredentials/action",
+"Microsoft.ContainerService/managedClusters/listClusterAdminCredential/action",
+"Microsoft.ContainerService/managedClusters/accessProfiles/listCredential/action",
+"Microsoft.Cache/redis/listKeys/action",
+"Microsoft.Cache/redis/regenerateKey/action",
+"Microsoft.EventHub/namespaces/authorizationRules/listkeys/action",
+"Microsoft.ServiceBus/namespaces/authorizationRules/listkeys/action",
+"Microsoft.Batch/batchAccounts/listkeys/action",
+"Microsoft.Automation/automationAccounts/listKeys/action",
+"Microsoft.Devices/iotHubs/listkeys/action",
+"Microsoft.Devices/iotHubs/iotHubKeys/listkeys/action",
+"Microsoft.AppConfiguration/configurationStores/ListKeys/action",
+"Microsoft.CognitiveServices/accounts/listKeys/action",
+"Microsoft.Search/searchServices/listAdminKeys/action",
+"Microsoft.Search/searchServices/listQueryKeys/action",
+"Microsoft.SignalRService/signalR/listkeys/action",
+"Microsoft.Maps/accounts/listKeys/action",
+"Microsoft.NotificationHubs/namespaces/notificationHubs/authorizationRules/listKeys/action",
+"Microsoft.Relay/namespaces/authorizationRules/listkeys/action"
+]
+},
+{
+"tier": 1,
+"service": "Compute",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.Compute/*/write",
+"Microsoft.Compute/*/delete",
+"Microsoft.Compute/*/action",
+"Microsoft.Compute/virtualMachines/runCommand/action",
+"Microsoft.Compute/virtualMachines/extensions/write"
+]
+},
+{
+"tier": 1,
+"service": "Network",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.Network/*/write",
+"Microsoft.Network/*/delete",
+"Microsoft.Network/*/action"
+]
+},
+{
+"tier": 1,
+"service": "Storage",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.Storage/storageAccounts/write",
+"Microsoft.Storage/storageAccounts/delete",
+"Microsoft.Storage/storageAccounts/blobServices/containers/write",
+"Microsoft.Storage/storageAccounts/blobServices/containers/delete",
+"Microsoft.Storage/storageAccounts/managementPolicies/write",
+"Microsoft.Storage/storageAccounts/encryptionScopes/write"
+]
+},
+{
+"tier": 1,
+"service": "App Service",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.Web/*/write",
+"Microsoft.Web/*/delete",
+"Microsoft.Web/sites/config/write",
+"Microsoft.Web/sites/slots/write",
+"Microsoft.Web/serverfarms/write",
+"Microsoft.Web/sites/functions/write"
+]
+},
+{
+"tier": 1,
+"service": "SQL Database",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.Sql/*/write",
+"Microsoft.Sql/*/delete",
+"Microsoft.Sql/servers/administrators/write",
+"Microsoft.Sql/servers/firewallRules/write"
+]
+},
+{
+"tier": 1,
+"service": "Azure Kubernetes Service",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.ContainerService/managedClusters/write",
+"Microsoft.ContainerService/managedClusters/delete",
+"Microsoft.ContainerService/managedClusters/runCommand/action",
+"Microsoft.ContainerService/managedClusters/agentPools/write"
+]
+},
+{
+"tier": 1,
+"service": "Container Registry",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.ContainerRegistry/registries/write",
+"Microsoft.ContainerRegistry/registries/delete",
+"Microsoft.ContainerRegistry/registries/push/write",
+"Microsoft.ContainerRegistry/registries/importImage/action"
+]
+},
+{
+"tier": 1,
+"service": "Cosmos DB",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.DocumentDB/databaseAccounts/write",
+"Microsoft.DocumentDB/databaseAccounts/delete",
+"Microsoft.DocumentDB/databaseAccounts/sqlRoleAssignments/write",
+"Microsoft.DocumentDB/databaseAccounts/sqlRoleDefinitions/write"
+]
+},
+{
+"tier": 1,
+"service": "Data Factory",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.DataFactory/factories/write",
+"Microsoft.DataFactory/factories/delete",
+"Microsoft.DataFactory/factories/pipelines/write",
+"Microsoft.DataFactory/factories/linkedservices/write"
+]
+},
+{
+"tier": 1,
+"service": "Logic Apps",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.Logic/workflows/write",
+"Microsoft.Logic/workflows/delete",
+"Microsoft.Logic/workflows/triggers/run/action"
+]
+},
+{
+"tier": 1,
+"service": "Automation",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.Automation/automationAccounts/write",
+"Microsoft.Automation/automationAccounts/delete",
+"Microsoft.Automation/automationAccounts/runbooks/write",
+"Microsoft.Automation/automationAccounts/runbooks/draft/write"
+]
+},
+{
+"tier": 1,
+"service": "Recovery Services",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.RecoveryServices/vaults/write",
+"Microsoft.RecoveryServices/vaults/delete",
+"Microsoft.RecoveryServices/vaults/backupPolicies/write",
+"Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/write"
+]
+},
+{
+"tier": 1,
+"service": "Monitor",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.Insights/*/write",
+"Microsoft.Insights/*/delete",
+"Microsoft.Insights/diagnosticSettings/write",
+"Microsoft.Insights/diagnosticSettings/delete",
+"Microsoft.OperationalInsights/workspaces/write",
+"Microsoft.OperationalInsights/workspaces/delete",
+"Microsoft.OperationalInsights/workspaces/sharedKeys/action"
+]
+},
+{
+"tier": 1,
+"service": "Monitor Metrics",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.Insights/metrics/read",
+"Microsoft.Insights/metricDefinitions/read",
+"Microsoft.Insights/eventtypes/values/read"
+]
+},
+{
+"tier": 1,
+"service": "Log Analytics",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.OperationalInsights/workspaces/query/read",
+"Microsoft.OperationalInsights/workspaces/search/action"
+]
+},
+{
+"tier": 1,
+"service": "Log Analytics",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.OperationalInsights/workspaces/tables/data/read"
+]
+},
+{
+"tier": 1,
+"service": "Microsoft Sentinel",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.SecurityInsights/*/read"
+]
+},
+{
+"tier": 1,
+"service": "Resource Management",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.Resources/deployments/write",
+"Microsoft.Resources/deployments/delete",
+"Microsoft.Resources/subscriptions/resourceGroups/write",
+"Microsoft.Resources/subscriptions/resourceGroups/delete",
+"Microsoft.Resources/tags/write",
+"Microsoft.Resources/deploymentStacks/write"
+]
+},
+{
+"tier": 1,
+"service": "API Management",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.ApiManagement/service/write",
+"Microsoft.ApiManagement/service/delete",
+"Microsoft.ApiManagement/service/apis/write",
+"Microsoft.ApiManagement/service/users/keys/read"
+]
+},
+{
+"tier": 1,
+"service": "Messaging",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.EventHub/namespaces/write",
+"Microsoft.EventHub/namespaces/delete",
+"Microsoft.ServiceBus/namespaces/write",
+"Microsoft.ServiceBus/namespaces/delete",
+"Microsoft.EventGrid/topics/write",
+"Microsoft.EventGrid/eventSubscriptions/write"
+]
+},
+{
+"tier": 1,
+"service": "Cognitive Services",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.CognitiveServices/accounts/write",
+"Microsoft.CognitiveServices/accounts/delete",
+"Microsoft.CognitiveServices/accounts/deployments/write",
+"Microsoft.MachineLearningServices/workspaces/write",
+"Microsoft.MachineLearningServices/workspaces/computes/write"
+]
+},
+{
+"tier": 1,
+"service": "Storage Delegation Key Operations",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.Storage/storageAccounts/blobServices/generateUserDelegationKey/action"
+]
+},
+{
+"tier": 1,
+"service": "General Management Plane Operations",
+"scopes": [
+"/*"
+],
+"actions": [
+"*/*"
+]
+},
+{
+"tier": 1,
+"service": "Storage Data Access",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.Storage/storageAccounts/*"
+]
+},
+{
+"tier": 1,
+"service": "Container Registry Data Access",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.ContainerRegistry/registries/*"
+]
+},
+{
+"tier": 1,
+"service": "Cosmos DB Data Access",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.DocumentDB/databaseAccounts/*"
+]
+},
+{
+"tier": 1,
+"service": "Messaging Data Access",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.EventHub/namespaces/*",
+"Microsoft.ServiceBus/namespaces/*"
+]
+},
+{
+"tier": 1,
+"service": "App Configuration Data Access",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.AppConfiguration/configurationStores/*"
+]
+},
+{
+"tier": 1,
+"service": "Cognitive Services Data Access",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.CognitiveServices/accounts/*"
+]
+},
+{
+"tier": 1,
+"service": "Azure AI Search Data Access",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.Search/searchServices/*"
+]
+},
+{
+"tier": 1,
+"service": "SQL Database Data Access",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.Sql/servers/databases/*",
+"Microsoft.Sql/managedInstances/databases/*"
+]
+},
+{
+"tier": 1,
+"service": "Redis Data Access",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.Cache/redis/*",
+"Microsoft.Cache/redisEnterprise/*"
+]
+},
+{
+"tier": 1,
+"service": "Azure Data Explorer Data Access",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.Kusto/clusters/*"
+]
+},
+{
+"tier": 1,
+"service": "Azure Synapse Data Access",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.Synapse/workspaces/*"
+]
+},
+{
+"tier": 1,
+"service": "Machine Learning Data Access",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.MachineLearningServices/workspaces/*"
+]
+},
+{
+"tier": 1,
+"service": "IoT Data Access",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.Devices/IotHubs/*",
+"Microsoft.Devices/provisioningServices/*"
+]
+},
+{
+"tier": 1,
+"service": "Event Grid Data Access",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.EventGrid/*"
+]
+},
+{
+"tier": 1,
+"service": "Real-time Messaging Data Access",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.SignalRService/SignalR/*",
+"Microsoft.SignalRService/WebPubSub/*"
+]
+},
+{
+"tier": 1,
+"service": "General Data Plane Operations",
+"scopes": [
+"/*"
+],
+"actions": [
+"*/*"
+]
+},
+{
+"tier": 2,
+"service": "Storage Data Access",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.Storage/storageAccounts/blobServices/containers/blobs/read",
+"Microsoft.Storage/storageAccounts/queueServices/queues/messages/read",
+"Microsoft.Storage/storageAccounts/fileServices/fileshares/files/read",
+"Microsoft.Storage/storageAccounts/tableServices/tables/entities/read"
+]
+},
+{
+"tier": 2,
+"service": "Reader",
+"scopes": [
+"/*"
+],
+"actions": [
+"*/read",
+"Microsoft.Resources/subscriptions/resourceGroups/read",
+"Microsoft.Resources/subscriptions/read",
+"Microsoft.Authorization/*/read",
+"Microsoft.Insights/alertRules/*",
+"Microsoft.Support/*"
+]
+},
+{
+"tier": 2,
+"service": "Reader Data Access",
+"scopes": [
+"/*"
+],
+"actions": [
+"*/read"
+]
+},
+{
+"tier": 2,
+"service": "End User Access",
+"scopes": [
+"/*"
+],
+"actions": [
+"Microsoft.DesktopVirtualization/applicationGroups/useApplications/action",
+"Microsoft.DesktopVirtualization/appAttachPackages/useApplications/action",
+"Microsoft.Compute/virtualMachines/login/action",
+"Microsoft.HybridCompute/machines/login/action",
+"Microsoft.Dashboard/grafana/ActAsGrafanaLimitedViewer/action",
+"Microsoft.PortalServices/copilotSettings/conversations/action"
+]
+}
+]
+}
+}

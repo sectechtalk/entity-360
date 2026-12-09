@@ -22,7 +22,7 @@ const baseCloud = (over = {}) => ({
   entraDevices: [{ id: 'e1', deviceId: DEV, displayName: 'DEVICE02', trustType: 'AzureAd', isManaged: true, isCompliant: true, mdmAppId: '0000000a-0000-0000-c000-000000000000' }],
   users: { [USER]: { id: USER, upn: 'admin@contoso.com', mail: 'admin@contoso.com', aliases: ['admin@contoso.onmicrosoft.com'] } }, upnLookups: {}, ...over,
 });
-const snap = (facts, deviceIds = [{ deviceId: DEV, tenantId: T }]) => normalizeSnapshot({ schemaVersion: 1, kind: 'entity360-device-snapshot', host: 'DEVICE02', collectedAt: new Date(NOW - 60000).toISOString(), windowsAccount: 'AzureAD\\AaronBrooks', facts: facts.map(([key, value, area = 'Entra']) => ({ area, key, value, source: 'test' })), deviceIds });
+const snap = (facts, deviceIds = [{ deviceId: DEV, tenantId: T }]) => normalizeSnapshot({ schemaVersion: 1, kind: 'entity360-device-snapshot', host: 'DEVICE02', collectedAt: new Date(NOW - 60000).toISOString(), windowsAccount: 'AzureAD\\MeganBrooks', facts: facts.map(([key, value, area = 'Entra']) => ({ area, key, value, source: 'test' })), deviceIds });
 const healthy = [
   ['AzureAdJoined', 'YES'], ['DeviceAuthStatus', 'SUCCESS'], ['AzureAdPrt', 'YES'], ['MdmUrl', 'https://enrollment.manage.microsoft.com/x'],
   ['MDM enrollment 1', 'Provider=MS DM Server; UPN=admin@contoso.onmicrosoft.com; Discovery=https://enrollment.manage.microsoft.com/enrollmentserver/discovery.svc; State=1; Type=6', 'Intune'],
@@ -81,8 +81,8 @@ test('cloud collection only reads, skips the preview endpoint unless enabled, an
   const mk = () => ({
     async request(p, o = {}) {
       seen.push([o.method || 'GET', p]);
-      if (p.startsWith('/v1.0/me?')) return { id: USER, displayName: 'Aaron', userPrincipalName: 'admin@contoso.com' };
-      if (p.startsWith('/v1.0/organization')) return { value: [{ id: T, displayName: 'SecTechTalk' }] };
+      if (p.startsWith('/v1.0/me?')) return { id: USER, displayName: 'Megan', userPrincipalName: 'admin@contoso.com' };
+      if (p.startsWith('/v1.0/organization')) return { value: [{ id: T, displayName: 'Contoso' }] };
       if (p.startsWith('/v1.0/deviceManagement?')) return { settings: { secureByDefault: false, deviceComplianceCheckinThresholdDays: 30 } };
       if (p.startsWith(`/v1.0/users/${USER}`)) return { id: USER, userPrincipalName: 'admin@contoso.com', proxyAddresses: ['SMTP:admin@contoso.com', 'smtp:admin@contoso.onmicrosoft.com'] };
       if (p.startsWith('/v1.0/users/')) throw Object.assign(new Error('missing'), { status: 404 });

@@ -1,0 +1,10 @@
+{
+  "allow": [
+    {
+      "tool": "gitleaks",
+      "fingerprint": "81114cf445e2b5f00089054a30fcec2f926bf76c:public/nav-sections.js:generic-api-key:2",
+      "reason": "False positive: the flagged constant is the browser localStorage key name that remembers the folded rail, not a credential",
+      "until": "2027-06-01"
+    }
+  ]
+}

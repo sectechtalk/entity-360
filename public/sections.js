@@ -1,6 +1,6 @@
 // Collapsible sections, installed once for the whole app so every section gets it, including ones a page renders later.
 //
-// Aaron's rule (2026-11-27): every section on every page is collapsible, and starts collapsed.
+// The owner's rule (2026-11-27): every section on every page is collapsible, and starts collapsed.
 //  - A section (a panel, or a headed card inside one: see SECTIONS) with a heading gets an Expand / Collapse button on that heading. Collapsed, only the heading row
 //    shows (title, count and the heading's own buttons such as Refresh or Export); the rest of the panel is hidden.
 //  - A <details> section starts closed even when the page renders it open.

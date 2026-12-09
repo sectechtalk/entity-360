@@ -1,0 +1,13 @@
+{
+  "comment": "CodeScanner 360 settings (see CodeScanner 360 docs/CONFIG.md). ZAP scans the production image signed out, with no Microsoft connection configured: only what an anonymous visitor reaches. Nothing can reach Microsoft from the scan network.",
+  "image": {
+    "dockerfile": "Dockerfile",
+    "context": "."
+  },
+  "app": {
+    "port": 8080,
+    "path": "/",
+    "env": { "NODE_ENV": "production" },
+    "readySeconds": 90
+  }
+}

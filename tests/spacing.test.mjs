@@ -37,6 +37,6 @@ test('device explanations match the Graph endpoints in the server code', async (
   const live = await readFile(new URL('../server/live.mjs', import.meta.url), 'utf8');
   const sacct = await readFile(new URL('../server/account.mjs', import.meta.url), 'utf8');
   assert.match(live, /\/v1\.0\/users\/\$\{id\}\/managedDevices/); assert.match(html, /id="devices-explain"[^>]*>[^<]*\/users\/\{id\}\/managedDevices/);
-  assert.match(sacct, /\/v1\.0\/me\/registeredDevices/); assert.match(acct, /From Microsoft Graph \/me\/registeredDevices/);
-  assert.match(sacct, /\/v1\.0\/me\/managedDevices/); assert.match(acct, /From Microsoft Graph \/me\/managedDevices/);
+  assert.match(sacct, /\/v1\.0\/me\/registeredDevices/); assert.match(sacct, /\/v1\.0\/me\/ownedDevices/); assert.match(acct, /\/me\/registeredDevices and \/me\/ownedDevices/);
+  assert.match(sacct, /\/v1\.0\/me\/managedDevices/); assert.match(acct, /Microsoft Graph \/me\/managedDevices/);
 });

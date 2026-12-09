@@ -37,7 +37,7 @@ Use the helper; it runs the checks, sets the tag itself and builds from the repo
 ```powershell
 C:\path\to\scripts\Build-E360Image.ps1                 # dry run: prints the docker commands
 C:\path\to\scripts\Build-E360Image.ps1 -Apply          # build  ghcr.io/your-org/entity-360:<yyyyMMdd-HHmm> + :latest
-docker login ghcr.io -u sectechtalk                 # once; PAT with write:packages
+docker login ghcr.io -u your-org                 # once; PAT with write:packages
 C:\path\to\scripts\Build-E360Image.ps1 -Apply -Push    # build + push
 ```
 The image contains only `server/`, `public/` and production dependencies (`.env`, certificates, `.backups`, `.runtime`, tests are excluded by `.dockerignore`). It runs as the non-root `node` user.
@@ -51,7 +51,7 @@ cd C:\path\to\scripts
 .\Deploy-E360ContainerApp.ps1                     # prereq check, then dry run: resolves and prints the newest dated tag, changes nothing
 .\Deploy-E360ContainerApp.ps1 -Apply              # deploy the newest dated tag in GHCR, then verify
 .\Deploy-E360ContainerApp.ps1 -Apply -Image ghcr.io/your-org/entity-360:<yyyyMMdd-HHmm>   # a specific tag
-# private image:  .\Deploy-E360ContainerApp.ps1 -Apply -GhcrUser sectechtalk -GhcrToken (Read-Host -AsSecureString)
+# private image:  .\Deploy-E360ContainerApp.ps1 -Apply -GhcrUser your-org -GhcrToken (Read-Host -AsSecureString)
 # lock to your IP: add -AllowedIp 203.0.113.10/32
 ```
 Before updating, the script checks that the tag exists in GHCR and is pullable anonymously, and records its digest. If the app already runs that exact image it changes nothing and still runs the checks. On an existing app only the image is updated; use `-Reprovision` to re-run the provisioning steps.

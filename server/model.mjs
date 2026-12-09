@@ -9,6 +9,8 @@ export const SOURCE = {
   azure: { id: 'azure', name: 'Azure Monitor & IAM', short: 'Azure', url: 'https://portal.azure.com/#view/Microsoft_Azure_Monitoring/AzureMonitoringBrowseBlade/~/activityLog' },
   defender: { id: 'defender', name: 'Defender hunting', short: 'Defender', url: 'https://security.microsoft.com/v2/advanced-hunting' },
   intune: { id: 'intune', name: 'Intune devices', short: 'Intune', url: 'https://intune.microsoft.com/' },
+  intuneRoles: { id: 'intuneRoles', name: 'Intune roles', short: 'Intune', url: 'https://intune.microsoft.com/#view/Microsoft_Intune_DeviceSettings/RolesLandingMenuBlade/~/roles' },
+  defenderRoles: { id: 'defenderRoles', name: 'Defender XDR roles', short: 'Defender', url: 'https://security.microsoft.com/mtp_roles' },
   purview: { id: 'purview', name: 'Purview audit', short: 'Purview', url: 'https://purview.microsoft.com/audit/auditsearch' },
   insights: { id: 'insights', name: 'Application Insights', short: 'Azure', url: 'https://portal.azure.com/' },
   graphLogs: { id: 'graphLogs', name: 'Graph request logs', short: 'Graph logs', url: 'https://portal.azure.com/#view/Microsoft_Azure_Monitoring/AzureMonitoringBrowseBlade/~/logs' },

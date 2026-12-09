@@ -19,7 +19,7 @@
   app in the subscription). Above that, about $0.03 per active hour. No Log Analytics workspace is created. The app
   registration, managed identity and role assignment are free. Key Vault signing is about $0.03 per 10,000 sign-ins.
 
-  The image must contain the hosted demo code (the Entity 360 hosted demo release). -Image omitted: the newest dated tag in
+  The image must contain the hosted demo code (e360 PR "Hosted demo"). -Image omitted: the newest dated tag in
   GHCR is used, so build and push first with C:\path\to\scripts\Build-E360Image.ps1 -Apply -Push.
 .EXAMPLE
   .\New-E360HostedDemo.ps1                 # dry run

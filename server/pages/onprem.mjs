@@ -251,7 +251,7 @@ async function syncPage(api, { notes, beta, meta = {}, now = Date.now() }) {
   notes.push('Groups and users outside the sync scope are not in Entra, so they do not appear here. Only objects in the OUs Entra Connect syncs are visible.');
   return tables;
 }
-// "OU=SyncPilot,DC=corp,DC=contoso,DC=com" from "CN=Ann,OU=SyncPilot,DC=corp,DC=contoso,DC=com".
+// "OU=EntraSync,DC=corp,DC=contoso,DC=com" from "CN=Ann,OU=EntraSync,DC=corp,DC=contoso,DC=com".
 export const ouPath = dn => String(dn || '').replace(/^CN=(?:[^,\\]|\\.)*,/i, '');
 
 async function groupsPage(api, { notes, now = Date.now() }) {
